@@ -24,6 +24,7 @@ locals {
   # token per repository would be the same permissions under two names.
   terraform_secrets = [
     "hcp-terraform/owners",
+    "digitalocean/cluster",
   ]
 
   # Both are paths, so what a policy names is everything under them.
@@ -345,11 +346,15 @@ data "aws_iam_policy_document" "external_secrets_credential_trust" {
   }
 }
 
+# The DO token fetches the kubeconfig the key is applied through.
 data "aws_iam_policy_document" "external_secrets_credential" {
   statement {
-    effect    = "Allow"
-    actions   = ["ssm:GetParameter"]
-    resources = [local.external_secrets_credential_parameters_arn]
+    effect  = "Allow"
+    actions = ["ssm:GetParameter"]
+    resources = [
+      local.external_secrets_credential_parameters_arn,
+      "${local.secret_arn}/digitalocean/cluster",
+    ]
   }
 }
 
