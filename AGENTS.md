@@ -33,8 +33,8 @@ boykush の個人アプリケーションを載せる Kubernetes 基盤の IaC �
 
 ## DOKS の勘所
 
-- **version と auto_upgrade**: `version` は `digitalocean_kubernetes_versions` data source が返す「pin した minor の最新 patch」。`auto_upgrade = true` なので patch 適用は DO がメンテナンス窓で行い、Terraform 側は追従するだけ。minor を上げる操作は `kubernetes_version_prefix` の編集。
-- **新規作成できるのは最新3 minor だけ**（窓を過ぎた version は既存クラスタは動き続けるが新規作成不可）。現行は 1.34 / 1.35 / 1.36。手元での確認は `doctl kubernetes options versions`。
+- **version と auto_upgrade**: patch は DO が上げ、Terraform は追従するだけ（`terraform/main.tf` のコメント）。minor を上げる操作は `kubernetes_version_prefix` の編集。
+- **新規作成できるのは最新3 minor だけ**（窓を過ぎた version は既存クラスタは動き続けるが新規作成不可）。今の窓は `doctl kubernetes options versions` で見る。
 - **置換系の変更に注意**: VPC の `ip_range` は作成後変更不可（変えると VPC 置換 → クラスタも置換）。cluster の `region` / node pool の `name` も同様。
 - **pod から AWS へは federation できない**。ServiceAccount token の issuer がクラスタ内の名前（`kubernetes.default.svc.cluster.local`）で、DOKS では変えられず、AWS から検証できない。External Secrets Operator が role ではなく access key で動いているのはこのため。
 - `prevent_destroy` は**あえて付けていない**。中身は GitOps で作り直せるので、使わない期間に `terraform destroy` で課金を止められる方を優先した。ただし**素の destroy はしない**。root module が1つなので KMS の鍵まで消え、GitHub App の鍵を失う。止めるときは `-target=digitalocean_kubernetes_cluster.this` で絞る。
@@ -47,7 +47,7 @@ boykush の個人アプリケーションを載せる Kubernetes 基盤の IaC �
 ## MCP サーバー（`applications/remote-mcp-server/`）
 
 - **公開は無認証**: `scraps mcp serve --http` は認証も TLS も持たない（公式にも "not meant to be exposed to a network"）。それでもインターネットに出しているのは、wiki の内容が元から公開で MCP 側が読み取り専用だから——前段の認証は**あえて置いていない**判断。絞るなら Cloudflare の rate limit / Access を被せる側で、manifest は触らない。adr も同じ理由で無認証——boykush/adr は public で、adi の MCP も認証を持たない読み取り専用。
-- **非公開の MCP（finlake・jaeger・catalog・opencost）は、route の `jwtAuth` を外さない**。Access は発行するだけで、検証するのは agentgateway——tunnel から来たことを信用しないので、Access を通らないクラスタ内の呼び出しもここで落ちる。サーバーにログインは無く、鍵はこの `jwtAuth` と、agentgateway 以外を止める各サーバーの NetworkPolicy だけ（Backstage は Access を通った cloudflared も通す）。どちらかを緩めると家計や trace、catalog、workload ごとのコストがそのまま読める。
+- **非公開の MCP（agentgateway の route に `jwtAuth` が付いているもの）は、その `jwtAuth` を外さない**。Access は発行するだけで、検証するのは agentgateway——tunnel から来たことを信用しないので、Access を通らないクラスタ内の呼び出しもここで落ちる。サーバーにログインは無く、鍵はこの `jwtAuth` と、agentgateway 以外を止める各サーバーの NetworkPolicy だけ（Backstage は Access を通った cloudflared も通す）。どちらかを緩めると、その MCP が出す中身がそのまま読める。
 - **非公開の MCP を足すときは、Access application `mcp` の `destinations` に載せる**（`terraform/access.tf`）。別の application を作ると AUD tag が別になり、agentgateway の `audiences` と合わなくなる。
 - **CI からの入口（`<name>-mcp-ci.<ドメイン>`）は Access の外に居る**。workflow はログインできないので、GitHub が run に発行する OIDC token を agentgateway が直に検証する。誰を通すかは route の `authorization` が名指しする repo だけで決まるので、`repository_owner` のような広い条件に替えない。全 repo から呼ばれる reusable workflow（ai-review）は、repo の代わりにその workflow を `job_workflow_ref` で名指しし、owner も併せて絞る——public な workflow は誰の repo からでも呼べる。
 - **Access の `oauth_configuration` を変えたら数分待つ**。反映されるまで metadata に `registration_endpoint` が載らず、クライアントは `does not support dynamic client registration` で落ちる。

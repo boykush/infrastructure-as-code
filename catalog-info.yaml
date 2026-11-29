@@ -9,10 +9,9 @@ metadata:
   description: >-
     DOKS クラスタを Terraform で、その上のアプリを Argo CD で管理する repo。remote で動かすもの（MCP
     サーバーなど）を載せ、Cloudflare Tunnel で公開する。image は各 repo が build し、ここは manifest だけを持つ。workload
-    の trace は OpenTelemetry Collector が受けて Jaeger へ流す。workflow が repo secret の代わりに使う資格（Claude
-    Code の token・GitHub App の鍵）の置き場と信頼も、ここが AWS に作る——どの repo が使えるかは terraform/variables.tf
-    の claude_code_repositories と github_apps が決める。Image Updater の書き戻しは、github-management が張る ruleset
-    の bypass に頼る
+    の trace は OpenTelemetry Collector が受けて Jaeger へ流す。workflow が repo secret の代わりに使う資格の置き場と信頼も、
+    ここが AWS に作る——どの repo が何を使えるかは terraform/variables.tf と terraform/aws.tf が決める。Image Updater
+    の書き戻しは、github-management が張る ruleset の bypass に頼る
   annotations:
     # Argo CD and OpenCost keep the part-of their upstream gives them.
     backstage.io/kubernetes-label-selector: app.kubernetes.io/part-of in (infrastructure-as-code,argocd,opencost)
@@ -172,10 +171,9 @@ kind: Resource
 metadata:
   name: aws-parameter-store
   description: >-
-    AWS Systems Manager Parameter Store。repo secret と cluster の Secret の代わりに資格情報を置く場所——Claude
-    Code の token（claude_code_repositories の repo が run の OIDC で読む）、cluster の Secret の元（External
-    Secrets Operator が読む）、その operator 自身の access key。パスはどれも terraform/variables.tf
-    にある。Terraform は値を書かないので、入れるのも入れ替えるのも人の作業（skill rotate-credential）
+    AWS Systems Manager Parameter Store。repo secret と cluster の Secret の代わりに資格情報を置く場所。置いてある鍵は
+    下の catalog の一覧（type: ssm-parameter）、パスと読める者は terraform/ が持つ。Terraform は値を書かないので、
+    入れるのも入れ替えるのも人の作業（skill rotate-credential）
   links:
     - url: https://ap-northeast-1.console.aws.amazon.com/systems-manager/parameters?region=ap-northeast-1
       title: Parameter Store（AWS console）
@@ -308,7 +306,8 @@ metadata:
   name: cloudflare-finlake-r2-endpoint
   title: /cluster-secrets/finlake/finlake-r2-sync/FINLAKE_S3_ENDPOINT
   description: >-
-    finlake が R2 に繋ぐ S3 エンドポイント。秘密ではないが account id を git に置かないためここにある
+    finlake が R2 に繋ぐ S3 エンドポイント。秘密ではないが、ここにある理由は applications/finlake/sync-cronjob.yaml
+    のコメント
   annotations:
     backstage.io/techdocs-ref: dir:./parameters/cluster-secrets/finlake/finlake-r2-sync/FINLAKE_S3_ENDPOINT
 spec:
