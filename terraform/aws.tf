@@ -25,6 +25,8 @@ locals {
     "hcp-terraform/owners",
     "digitalocean/cluster",
     "cloudflare/edge",
+    "github/access-login",
+    "owner/email",
   ]
 
   # Both are paths, so what a policy names is everything under them.
