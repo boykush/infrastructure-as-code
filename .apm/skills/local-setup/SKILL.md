@@ -16,7 +16,8 @@ mise run tf:login       # HCP の backend。ブラウザで token を発行し�
 
 ```sh
 doctl auth init                                 # DO の PAT を貼ってもらう
-export DIGITALOCEAN_ACCESS_TOKEN=...            # provider 用。doctl と同じ変数名
+export DIGITALOCEAN_ACCESS_TOKEN="$(mise exec -- aws ssm get-parameter --with-decryption --region ap-northeast-1 \
+  --name /secrets/digitalocean/cluster --query Parameter.Value --output text)"   # aws login 済みで
 export TF_VAR_access_owner_email=...
 export TF_VAR_access_github_client_secret=...   # 無ければダミーでよい。plan に差分が1つ出るだけ
 mise exec -- terraform -chdir=terraform init

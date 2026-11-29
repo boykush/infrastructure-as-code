@@ -12,7 +12,7 @@ description: 資格情報を入れる・入れ替える。Claude Code のトー�
   | 値 | 発行する場所 | 置き場 | 要る権限 |
   | --- | --- | --- | --- |
   | Claude Code のトークン | 鍵ごとの TechDocs（下の「Parameter Store の鍵」） | Parameter Store | — |
-  | DO の PAT | DO のコントロールパネル | repo secret `DIGITALOCEAN_ACCESS_TOKEN` | `terraform/providers.tf` のコメント |
+  | DO の PAT | 鍵ごとの TechDocs（下の「Parameter Store の鍵」） | Parameter Store（`/secrets/digitalocean/cluster`） | 鍵ごとの TechDocs |
   | Cloudflare の API token | Cloudflare のダッシュボード | repo secret `CLOUDFLARE_API_TOKEN` | `terraform/providers.tf` のコメント |
   | HCP Terraform の API token（全 repo 共通） | 鍵ごとの TechDocs（下の「Parameter Store の鍵」） | Parameter Store（`/secrets/hcp-terraform/owners`） | — |
   | finlake の R2 token | 鍵ごとの TechDocs（下の「Parameter Store の鍵」） | Parameter Store | 鍵ごとの TechDocs |
@@ -47,6 +47,7 @@ parameter は1件ずつ catalog の Resource（type `ssm-parameter`、title が 
 | parameter | 書く | その後 | 確かめる |
 | --- | --- | --- | --- |
 | `/secrets/hcp-terraform/owners` | `mise run secret:write hcp-terraform/owners` | — | 下の「HCP の token が有効か」。両 repo の PR の Terraform を re-run し、`terraform init` と plan が通る |
+| `/secrets/digitalocean/cluster` | `mise run secret:write digitalocean/cluster` | 手元の `doctl auth init` もやり直してもらう | 下の「DO の token が有効か」。PR の Terraform を re-run して plan が通り、`gh workflow run node-pool-status.yml` が通る。夜間の Park / Resume の次の run も見る——切れていると Resume が落ち、クラスタが朝に戻らない |
 | `/claude-code/oauth-token` | `mise run claude:token` | — | version が上がる。経路全体は、ai-review を入れた repo の次の PR の review で分かる |
 | `…/image-updater-git-creds/githubAppID`・`githubAppInstallationID` | `echo <値> \| mise run cluster:secret argocd image-updater-git-creds <key>` | — | 鍵と同じ |
 | `…/image-updater-git-creds/githubAppPrivateKey` | `mise run cluster:secret argocd image-updater-git-creds githubAppPrivateKey < <pem>` | 手元の PEM を消してもらう | image を更新した後、`argocd-image-updater` 名義の commit が main に積まれる。`kubectl -n argocd logs deployment/argocd-image-updater-controller --since=1h \| grep -i creds` に `could not get creds for repo` が出ない |
@@ -63,6 +64,14 @@ parameter は1件ずつ catalog の Resource（type `ssm-parameter`、title が 
 tok=$(mise exec -- aws ssm get-parameter --with-decryption --region ap-northeast-1 --name /secrets/hcp-terraform/owners --query Parameter.Value --output text) && { case "$tok" in *.atlasv1.*) echo format-ok;; *) echo format-ng;; esac; curl -s -o /dev/null -w 'hcp=%{http_code}\n' -H "Authorization: Bearer $tok" https://app.terraform.io/api/v2/organizations/boykush; }; unset tok
 ```
 
+### DO の token が有効か
+
+値を出さずに DO へ直接聞く。`do=200` なら有効、`do=401` なら DO 側で消えているか無効。
+
+```sh
+tok=$(mise exec -- aws ssm get-parameter --with-decryption --region ap-northeast-1 --name /secrets/digitalocean/cluster --query Parameter.Value --output text) && curl -s -o /dev/null -w 'do=%{http_code}\n' -H "Authorization: Bearer $tok" https://api.digitalocean.com/v2/account; unset tok
+```
+
 - HCP の token が切れると、両 repo の Terraform の job が `terraform init` の `Failed to read organization "boykush" at host app.terraform.io` … `unauthorized` で止まる。
 - External Secrets Operator の access key は、AWS に残る唯一の長命な鍵。workflow が届けるまで operator は同期できないが、cluster にある Secret は残るので、止まるのは更新だけ。
 - Image Updater の App は **PAT で代えられない**——main の ruleset（`boykush/github-management` が張る）を bypass できるのは GitHub App だけで、App の id は github-management の ruleset module の bypass actor にも載っている必要がある。App に要る権限は Contents: write、install 先はこの repo だけ。
@@ -71,18 +80,16 @@ tok=$(mise exec -- aws ssm get-parameter --with-decryption --region ap-northeast
 
 ## CI の token（DO・Cloudflare・HCP）
 
-人間に頼む：各コンソールで発行し直す。要る権限は `terraform/providers.tf` のコメント（DO・Cloudflare）にある。DO と Cloudflare は値を repo secret に入れる。
+人間に頼む：各コンソールで発行し直す。要る権限は、DO は鍵ごとの TechDocs、Cloudflare は `terraform/providers.tf` のコメントにある。Cloudflare は値を repo secret に入れる。
 
 ```sh
-gh secret set DIGITALOCEAN_ACCESS_TOKEN
 gh secret set CLOUDFLARE_API_TOKEN
 ```
 
-HCP の token は全 repo で1本で、Parameter Store の `/secrets/hcp-terraform/owners` にある（上の「Parameter Store の鍵」）。どの workflow が読めるかは `terraform/aws.tf` の `local.terraform_secrets` と `var.secret_readers` が持つ。
+DO と HCP の token は Parameter Store にある（上の「Parameter Store の鍵」）。どの workflow が読めるかは `terraform/aws.tf` の `local.terraform_secrets` と `var.secret_readers` が持つ。
 
 - Cloudflare は、既存の token の期限や権限を編集するだけなら値は変わらないはず。その場合は secret を触らず、次の plan が通るかで確かめる。
-- DO の PAT を替えたら、手元の `doctl auth init` もやり直してもらう。
-- 入れた後、PR の `terraform plan` が通ることと、夜間停止の次の run が通ることを確かめる。DO の PAT が切れると resume が失敗し、クラスタが止まったまま戻らない。
+- 入れた後、PR の `terraform plan` が通ることを確かめる。
 
 ## Access の GitHub ログイン
 
