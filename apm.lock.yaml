@@ -244,7 +244,7 @@ deployments:
   owners:
   - .
   active_owner: .
-  content_hash: sha256:d8e4812779224964c285a440867b5e2fb4928ff2d9d52347f514920a3274990c
+  content_hash: sha256:a38ea4930fb3773c13f112ee39260696369151937c4a62a49e0abf35e32c3ab4
 - kind: project-relative
   target: claude
   value: .claude/skills/rebuild-cluster
@@ -298,7 +298,7 @@ deployments:
   owners:
   - .
   active_owner: .
-  content_hash: sha256:c9ce9bfcef05bdd410c4d493b43d9b1bf8f78ffa87662af44a01fc4c04f6197d
+  content_hash: sha256:0feb8b53bd6f6caf3b428b5ee1319ab145b522c0425f9149fdee53f016618a83
 - kind: project-relative
   target: claude
   value: .claude/skills/run-finlake-sync
@@ -496,7 +496,7 @@ deployments:
   owners:
   - .
   active_owner: .
-  content_hash: sha256:d8e4812779224964c285a440867b5e2fb4928ff2d9d52347f514920a3274990c
+  content_hash: sha256:a38ea4930fb3773c13f112ee39260696369151937c4a62a49e0abf35e32c3ab4
 - kind: project-relative
   target: codex
   value: .agents/skills/rebuild-cluster
@@ -550,7 +550,7 @@ deployments:
   owners:
   - .
   active_owner: .
-  content_hash: sha256:c9ce9bfcef05bdd410c4d493b43d9b1bf8f78ffa87662af44a01fc4c04f6197d
+  content_hash: sha256:0feb8b53bd6f6caf3b428b5ee1319ab145b522c0425f9149fdee53f016618a83
 - kind: project-relative
   target: codex
   value: .agents/skills/run-finlake-sync
@@ -724,17 +724,17 @@ local_deployed_file_hashes:
   .agents/skills/add-github-app/SKILL.md: sha256:5b5d4c7b0b2bbeeb76d9fc75898d39e99865e5f8394a522b4afa4f5b3acd103a
   .agents/skills/add-mcp-server/SKILL.md: sha256:87b3680562b35aa1831f8ae49db4940be34e16ac7576b16ee07412b63130991d
   .agents/skills/cluster-debug/SKILL.md: sha256:02c73eeda39fcab31505f09fa23b65907e2e53d74d1d7522a1175a78a48a3468
-  .agents/skills/local-setup/SKILL.md: sha256:d8e4812779224964c285a440867b5e2fb4928ff2d9d52347f514920a3274990c
+  .agents/skills/local-setup/SKILL.md: sha256:a38ea4930fb3773c13f112ee39260696369151937c4a62a49e0abf35e32c3ab4
   .agents/skills/rebuild-cluster/SKILL.md: sha256:acfec0a1cd182f55d1f7daf768574af004f39fa7e8602aba9998d1e9e7d3d64f
   .agents/skills/recover-ci-role/SKILL.md: sha256:9539bc13e2fddc35c31a69780a5715f591f7239e1800159fbb87363d44c3077e
-  .agents/skills/rotate-credential/SKILL.md: sha256:c9ce9bfcef05bdd410c4d493b43d9b1bf8f78ffa87662af44a01fc4c04f6197d
+  .agents/skills/rotate-credential/SKILL.md: sha256:0feb8b53bd6f6caf3b428b5ee1319ab145b522c0425f9149fdee53f016618a83
   .agents/skills/run-finlake-sync/SKILL.md: sha256:57dfde1ecb8e80c316a524a21c5ccd87ebf9ac2ce9de2c163b5bc7b31d632aaa
   .claude/skills/add-claude-code-repo/SKILL.md: sha256:65057d5a6e0d3bcb962d77273b07b707396e839f17ff44754bd1f33bd912e754
   .claude/skills/add-github-app/SKILL.md: sha256:5b5d4c7b0b2bbeeb76d9fc75898d39e99865e5f8394a522b4afa4f5b3acd103a
   .claude/skills/add-mcp-server/SKILL.md: sha256:87b3680562b35aa1831f8ae49db4940be34e16ac7576b16ee07412b63130991d
   .claude/skills/cluster-debug/SKILL.md: sha256:02c73eeda39fcab31505f09fa23b65907e2e53d74d1d7522a1175a78a48a3468
-  .claude/skills/local-setup/SKILL.md: sha256:d8e4812779224964c285a440867b5e2fb4928ff2d9d52347f514920a3274990c
+  .claude/skills/local-setup/SKILL.md: sha256:a38ea4930fb3773c13f112ee39260696369151937c4a62a49e0abf35e32c3ab4
   .claude/skills/rebuild-cluster/SKILL.md: sha256:acfec0a1cd182f55d1f7daf768574af004f39fa7e8602aba9998d1e9e7d3d64f
   .claude/skills/recover-ci-role/SKILL.md: sha256:9539bc13e2fddc35c31a69780a5715f591f7239e1800159fbb87363d44c3077e
-  .claude/skills/rotate-credential/SKILL.md: sha256:c9ce9bfcef05bdd410c4d493b43d9b1bf8f78ffa87662af44a01fc4c04f6197d
+  .claude/skills/rotate-credential/SKILL.md: sha256:0feb8b53bd6f6caf3b428b5ee1319ab145b522c0425f9149fdee53f016618a83
   .claude/skills/run-finlake-sync/SKILL.md: sha256:57dfde1ecb8e80c316a524a21c5ccd87ebf9ac2ce9de2c163b5bc7b31d632aaa

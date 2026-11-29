@@ -392,3 +392,19 @@ spec:
   system: runtime
   dependsOn:
     - resource:aws-parameter-store
+---
+apiVersion: backstage.io/v1alpha1
+kind: Resource
+metadata:
+  name: cloudflare-edge-api-token
+  title: /secrets/cloudflare/edge
+  description: >-
+    Cloudflare の Account API token。infrastructure-as-code の Terraform が tunnel・Access・DNS・R2 を作るのに使う
+  annotations:
+    backstage.io/techdocs-ref: dir:./parameters/secrets/cloudflare/edge
+spec:
+  type: ssm-parameter
+  owner: user:boykush
+  system: runtime
+  dependsOn:
+    - resource:aws-parameter-store

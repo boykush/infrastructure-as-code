@@ -4,10 +4,9 @@
 # one doctl reads too, so one covers both tools.
 provider "digitalocean" {}
 
-# Authentication comes from CLOUDFLARE_API_TOKEN, a scoped token rather than the
-# account-wide global key. Account: Cloudflare Tunnel, Workers R2 Storage (Edit);
-# Access: Apps, Policies, Identity Providers (Write). Zone: DNS, Transform Rules
-# (Edit); Zone (Read), as the zone and account IDs are looked up by name.
+# Authentication comes from CLOUDFLARE_API_TOKEN, a scoped Account API token
+# rather than the account-wide global key, read from /secrets/cloudflare/edge in
+# CI. The permissions it carries are in that parameter's TechDocs.
 provider "cloudflare" {}
 
 # Authentication comes from the environment: a local profile or SSO session on
