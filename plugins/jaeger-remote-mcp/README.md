@@ -1,6 +1,6 @@
 # jaeger-remote-mcp
 
-クラスタの workload が出した trace を引くための remote MCP サーバーへの参照を1つ持つだけの plugin。[Agent Plugins](https://agent-plugins.org/specification) の形で書く。名前の `remote` は他の plugin に合わせたもので、port-forward で手元から引く経路はこの repo の README が持つ。
+クラスタの workload が出した trace を引くための remote MCP サーバーへの参照を1つ持つだけの plugin。[Agent Plugins](https://agent-plugins.org/specification) の形で書く。名前の `remote` は他の plugin に合わせたもので、port-forward で手元から引く経路は skill `cluster-debug` が持つ。
 
 サーバー名は `jaeger`。tool は `mcp__jaeger__*` として見える。読み取りだけ。
 
@@ -21,4 +21,4 @@ Agent Plugin として、この repo のこのディレクトリを `jaeger-remo
 ## 引っかかり所
 
 - **他の plugin と違って認証がある**。初回だけクライアントの OAuth（Claude なら `/mcp`）で GitHub ログインを通す。通るのは Access の owner policy に載っている本人だけなので、CI のような無人のセッションでは使えない
-- クラスタは毎晩 01:37〜06:37 JST に落ちる。その間は Cloudflare が 530 を返す。trace 自体は volume に残るので、朝に戻れば引ける
+- クラスタは毎晩落ちる（時刻は `.github/workflows/node-pool-park.yml` と `node-pool-resume.yml` の cron）。その間は Cloudflare が 530 を返す。trace 自体は volume に残るので、朝に戻れば引ける

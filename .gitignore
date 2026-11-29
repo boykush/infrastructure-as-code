@@ -27,6 +27,8 @@ terraform.rc
 kubeconfig
 kubeconfig.yaml
 *.kubeconfig
+# The task that fetches it shares the name; it is code, not a credential.
+!mise-tasks/k8s/kubeconfig
 
 # Keep .terraform.lock.hcl committed (do not ignore it)
 
