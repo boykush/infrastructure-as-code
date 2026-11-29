@@ -1,7 +1,7 @@
 # This repository's entities in boykush's Backstage catalog, found on main by its
 # GitHub discovery (applications/backstage/app-config.yaml). How an entity is
-# written — which edges to draw, what a tag means — is set in github-management's
-# AGENTS.md and the comments atop its catalog/ files, which still hold the rest.
+# written — which edges to draw, what a tag means — is set in the skill
+# catalog-entity (boykush/backstage-app's plugin catalog-remote-mcp).
 apiVersion: backstage.io/v1alpha1
 kind: Component
 metadata:
