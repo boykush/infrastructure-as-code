@@ -230,6 +230,13 @@ variable "secret_readers" {
       main_only  = false
       secrets    = ["hcp-terraform/owners"]
     }
+    # Node pool park, resume and status, and finlake sync: doctl on schedule or
+    # dispatch, never on a pull request.
+    infrastructure-as-code-doctl = {
+      repository = "infrastructure-as-code"
+      main_only  = true
+      secrets    = ["digitalocean/cluster"]
+    }
   }
 }
 
