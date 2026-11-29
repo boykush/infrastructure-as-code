@@ -189,8 +189,8 @@ spec:
 ---
 # One Resource per parameter in Parameter Store, filtered by type ssm-parameter.
 # title is the path; name is <SaaS>-<purpose>-<value>, and where the issuer has a
-# name field the key is registered as that name (a pair shares its prefix). Each
-# has TechDocs for a person under parameters/<path>/; who reads it stays with its owner.
+# name field the key is registered as that name (a pair shares its prefix). Only a
+# key a person handles in a console has TechDocs (parameters/<path>/), and only for that.
 apiVersion: backstage.io/v1alpha1
 kind: Resource
 metadata:
@@ -278,8 +278,6 @@ metadata:
   title: /cluster-secrets/cloudflared/cloudflared-tunnel-token/token
   description: >-
     cloudflared が Cloudflare Tunnel に繋ぐ token。tunnel を作り直したときだけ変わる
-  annotations:
-    backstage.io/techdocs-ref: dir:./parameters/cluster-secrets/cloudflared/cloudflared-tunnel-token/token
 spec:
   type: ssm-parameter
   owner: user:boykush
@@ -342,8 +340,6 @@ metadata:
   title: /external-secrets/access-key-id
   description: >-
     External Secrets Operator が Parameter Store を読む IAM access key の ID。secret-access-key と対で替わる
-  annotations:
-    backstage.io/techdocs-ref: dir:./parameters/external-secrets/access-key-id
 spec:
   type: ssm-parameter
   owner: user:boykush
@@ -358,8 +354,6 @@ metadata:
   title: /external-secrets/secret-access-key
   description: >-
     External Secrets Operator の IAM access key の secret。access-key-id と対で替わる
-  annotations:
-    backstage.io/techdocs-ref: dir:./parameters/external-secrets/secret-access-key
 spec:
   type: ssm-parameter
   owner: user:boykush
