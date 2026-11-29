@@ -20,8 +20,10 @@ export DIGITALOCEAN_ACCESS_TOKEN="$(mise exec -- aws ssm get-parameter --with-de
   --name /secrets/digitalocean/cluster --query Parameter.Value --output text)"
 export CLOUDFLARE_API_TOKEN="$(mise exec -- aws ssm get-parameter --with-decryption --region ap-northeast-1 \
   --name /secrets/cloudflare/edge --query Parameter.Value --output text)"
-export TF_VAR_access_owner_email=...
-export TF_VAR_access_github_client_secret=...   # 無ければダミーでよい。plan に差分が1つ出るだけ
+export TF_VAR_access_owner_email="$(mise exec -- aws ssm get-parameter --with-decryption --region ap-northeast-1 \
+  --name /secrets/owner/email --query Parameter.Value --output text)"
+export TF_VAR_access_github_client_secret="$(mise exec -- aws ssm get-parameter --with-decryption --region ap-northeast-1 \
+  --name /secrets/github/access-login --query Parameter.Value --output text)"
 mise exec -- terraform -chdir=terraform init
 mise exec -- terraform -chdir=terraform plan
 ```

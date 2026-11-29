@@ -91,8 +91,8 @@ jobs:
       - name: Setup mise
         uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78 # v5.3.0
 
-      # The HCP token the `cloud` block authenticates with and the DO and
-      # Cloudflare provider tokens sit in Parameter Store, not repository
+      # The HCP token the `cloud` block authenticates with, the provider tokens
+      # and the Access login values sit in Parameter Store, not repository
       # secrets: the role above may read them (terraform/aws.tf), and
       # `mise run secret:write` writes them.
       - name: Read the secrets
@@ -101,6 +101,8 @@ jobs:
           TF_TOKEN_app_terraform_io=hcp-terraform/owners
           DIGITALOCEAN_ACCESS_TOKEN=digitalocean/cluster
           CLOUDFLARE_API_TOKEN=cloudflare/edge
+          TF_VAR_access_github_client_secret=github/access-login
+          TF_VAR_access_owner_email=owner/email
 
       # Posts terraform plan/apply results as a PR comment (no github-script).
       - name: Install tfcmt
@@ -125,14 +127,10 @@ jobs:
         if: github.event_name == 'pull_request'
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          TF_VAR_access_owner_email: ${{ secrets.ACCESS_OWNER_EMAIL }}
-          TF_VAR_access_github_client_secret: ${{ secrets.ACCESS_GITHUB_CLIENT_SECRET }}
         run: tfcmt plan -- terraform plan -input=false -no-color
 
       - name: Terraform Apply
         if: github.event_name == 'push'
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          TF_VAR_access_owner_email: ${{ secrets.ACCESS_OWNER_EMAIL }}
-          TF_VAR_access_github_client_secret: ${{ secrets.ACCESS_GITHUB_CLIENT_SECRET }}
         run: tfcmt apply -- terraform apply -input=false -auto-approve -no-color
