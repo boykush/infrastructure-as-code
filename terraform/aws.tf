@@ -1,7 +1,6 @@
 # What AWS holds is the credentials this owner's workflows would otherwise keep
-# in repository secrets: the token Claude Code Actions runs as, the GitHub App
-# private keys, and the trust that lets a repository reach its own with the OIDC
-# identity of the run. The account has no other workload.
+# in repository secrets, and the trust that lets a repository reach its own with
+# the OIDC identity of the run. The account has no other workload.
 
 data "aws_caller_identity" "current" {}
 

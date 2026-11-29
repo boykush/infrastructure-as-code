@@ -61,4 +61,4 @@ mise exec -- aws logout
 ## 確かめる
 
 - 直す変更を載せた PR の `terraform plan` が通ること。merge 後の push で CI が `github-actions-terraform` として full apply する。権限の過不足が出るならそこで、`iam:*` は名指しの ARN に絞ってあるので、resource 指定を受け付けない IAM アクションがあれば `AccessDenied` で分かる。
-- role の ARN は `.github/workflows/terraform.yml` と boykush/workflows の `.github/actions/claude-code-token/action.yml` に直接書いてある。role 名を変えたなら両方を直す。
+- role の ARN は、それを引き受ける workflow や action が account id ごと直接書いている（この repo の外にもある）。role 名や account を変えたら、`gh search code <account id> --owner boykush` で洗って全部直す。
