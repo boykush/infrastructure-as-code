@@ -24,6 +24,7 @@ locals {
   # token per repository would be the same permissions under two names.
   terraform_secrets = [
     "hcp-terraform/owners",
+    "cloudflare/edge",
   ]
 
   # Both are paths, so what a policy names is everything under them.
