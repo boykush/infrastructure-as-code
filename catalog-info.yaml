@@ -14,8 +14,6 @@ metadata:
     の claude_code_repositories と github_apps が決める。Image Updater の書き戻しは、github-management が張る ruleset
     の bypass に頼る
   annotations:
-    # The Docs tab: how-tos for the steps a person does by hand (mkdocs.yml, docs/).
-    backstage.io/techdocs-ref: dir:.
     # Argo CD and OpenCost keep the part-of their upstream gives them.
     backstage.io/kubernetes-label-selector: app.kubernetes.io/part-of in (infrastructure-as-code,argocd,opencost)
   links:
@@ -182,6 +180,9 @@ metadata:
     - url: https://ap-northeast-1.console.aws.amazon.com/systems-manager/parameters?region=ap-northeast-1
       title: Parameter Store（AWS console）
       icon: dashboard
+    - url: https://backstage.boykush.com/catalog?filters%5Bkind%5D=resource&filters%5Btype%5D=ssm-parameter
+      title: 置いてある鍵の一覧（catalog）
+      icon: catalog
 spec:
   type: secret-store
   owner: user:boykush
