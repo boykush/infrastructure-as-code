@@ -13,7 +13,7 @@ description: 資格情報を入れる・入れ替える。Claude Code のトー�
   | --- | --- | --- | --- |
   | Claude Code のトークン | 鍵ごとの TechDocs（下の「Parameter Store の鍵」） | Parameter Store | — |
   | DO の PAT | 鍵ごとの TechDocs（下の「Parameter Store の鍵」） | Parameter Store（`/secrets/digitalocean/cluster`） | 鍵ごとの TechDocs |
-  | Cloudflare の API token | Cloudflare のダッシュボード | repo secret `CLOUDFLARE_API_TOKEN` | `terraform/providers.tf` のコメント |
+  | Cloudflare の API token | 鍵ごとの TechDocs（下の「Parameter Store の鍵」） | Parameter Store（`/secrets/cloudflare/edge`） | 鍵ごとの TechDocs |
   | HCP Terraform の API token（全 repo 共通） | 鍵ごとの TechDocs（下の「Parameter Store の鍵」） | Parameter Store（`/secrets/hcp-terraform/owners`） | — |
   | finlake の R2 token | 鍵ごとの TechDocs（下の「Parameter Store の鍵」） | Parameter Store | 鍵ごとの TechDocs |
 
@@ -48,6 +48,7 @@ parameter は1件ずつ catalog の Resource（type `ssm-parameter`、title が 
 | --- | --- | --- | --- |
 | `/secrets/hcp-terraform/owners` | `mise run secret:write hcp-terraform/owners` | — | 下の「HCP の token が有効か」。両 repo の PR の Terraform を re-run し、`terraform init` と plan が通る |
 | `/secrets/digitalocean/cluster` | `mise run secret:write digitalocean/cluster` | — | 下の「DO の token が有効か」。PR の Terraform を re-run して plan が通り、`gh workflow run node-pool-status.yml` が通る。夜間の Park / Resume の次の run も見る——切れていると Resume が落ち、クラスタが朝に戻らない |
+| `/secrets/cloudflare/edge` | `mise run secret:write cloudflare/edge` | — | PR の Terraform を re-run し、plan が `data.cloudflare_zones.this` の 403 で止まらない |
 | `/claude-code/oauth-token` | `mise run claude:token` | — | version が上がる。経路全体は、ai-review を入れた repo の次の PR の review で分かる |
 | `…/image-updater-git-creds/githubAppID`・`githubAppInstallationID` | `echo <値> \| mise run cluster:secret argocd image-updater-git-creds <key>` | — | 鍵と同じ |
 | `…/image-updater-git-creds/githubAppPrivateKey` | `mise run cluster:secret argocd image-updater-git-creds githubAppPrivateKey < <pem>` | 手元の PEM を消してもらう | image を更新した後、`argocd-image-updater` 名義の commit が main に積まれる。`kubectl -n argocd logs deployment/argocd-image-updater-controller --since=1h \| grep -i creds` に `could not get creds for repo` が出ない |
@@ -80,15 +81,9 @@ tok=$(mise exec -- aws ssm get-parameter --with-decryption --region ap-northeast
 
 ## CI の token（DO・Cloudflare・HCP）
 
-人間に頼む：各コンソールで発行し直す。要る権限は、DO は鍵ごとの TechDocs、Cloudflare は `terraform/providers.tf` のコメントにある。Cloudflare は値を repo secret に入れる。
+人間に頼む：鍵ごとの TechDocs に沿って発行し直してもらう。3 本とも Parameter Store にある（上の「Parameter Store の鍵」）。どの workflow が読めるかは `terraform/aws.tf` の `local.terraform_secrets` と `var.secret_readers` が持つ。
 
-```sh
-gh secret set CLOUDFLARE_API_TOKEN
-```
-
-DO と HCP の token は Parameter Store にある（上の「Parameter Store の鍵」）。どの workflow が読めるかは `terraform/aws.tf` の `local.terraform_secrets` と `var.secret_readers` が持つ。
-
-- Cloudflare は、既存の token の期限や権限を編集するだけなら値は変わらないはず。その場合は secret を触らず、次の plan が通るかで確かめる。
+- Cloudflare は、既存の token の期限を Edit で延ばすだけなら値は変わらない。その場合は parameter を触らず、次の plan が通るかで確かめる。
 - 入れた後、PR の `terraform plan` が通ることを確かめる。
 
 ## Access の GitHub ログイン

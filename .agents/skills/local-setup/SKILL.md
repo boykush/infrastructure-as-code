@@ -18,6 +18,8 @@ mise run tf:login       # HCP の backend。ブラウザで token を発行し�
 mise exec -- aws login                          # DO の token は Parameter Store から読む。doctl も同じ変数を見る
 export DIGITALOCEAN_ACCESS_TOKEN="$(mise exec -- aws ssm get-parameter --with-decryption --region ap-northeast-1 \
   --name /secrets/digitalocean/cluster --query Parameter.Value --output text)"
+export CLOUDFLARE_API_TOKEN="$(mise exec -- aws ssm get-parameter --with-decryption --region ap-northeast-1 \
+  --name /secrets/cloudflare/edge --query Parameter.Value --output text)"
 export TF_VAR_access_owner_email=...
 export TF_VAR_access_github_client_secret=...   # 無ければダミーでよい。plan に差分が1つ出るだけ
 mise exec -- terraform -chdir=terraform init
