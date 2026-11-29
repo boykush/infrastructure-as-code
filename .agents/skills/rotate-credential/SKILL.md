@@ -47,7 +47,7 @@ parameter は1件ずつ catalog の Resource（type `ssm-parameter`、title が 
 | parameter | 書く | その後 | 確かめる |
 | --- | --- | --- | --- |
 | `/secrets/hcp-terraform/owners` | `mise run secret:write hcp-terraform/owners` | — | 下の「HCP の token が有効か」。両 repo の PR の Terraform を re-run し、`terraform init` と plan が通る |
-| `/secrets/digitalocean/cluster` | `mise run secret:write digitalocean/cluster` | 手元の `doctl auth init` もやり直してもらう | 下の「DO の token が有効か」。PR の Terraform を re-run して plan が通り、`gh workflow run node-pool-status.yml` が通る。夜間の Park / Resume の次の run も見る——切れていると Resume が落ち、クラスタが朝に戻らない |
+| `/secrets/digitalocean/cluster` | `mise run secret:write digitalocean/cluster` | — | 下の「DO の token が有効か」。PR の Terraform を re-run して plan が通り、`gh workflow run node-pool-status.yml` が通る。夜間の Park / Resume の次の run も見る——切れていると Resume が落ち、クラスタが朝に戻らない |
 | `/claude-code/oauth-token` | `mise run claude:token` | — | version が上がる。経路全体は、ai-review を入れた repo の次の PR の review で分かる |
 | `…/image-updater-git-creds/githubAppID`・`githubAppInstallationID` | `echo <値> \| mise run cluster:secret argocd image-updater-git-creds <key>` | — | 鍵と同じ |
 | `…/image-updater-git-creds/githubAppPrivateKey` | `mise run cluster:secret argocd image-updater-git-creds githubAppPrivateKey < <pem>` | 手元の PEM を消してもらう | image を更新した後、`argocd-image-updater` 名義の commit が main に積まれる。`kubectl -n argocd logs deployment/argocd-image-updater-controller --since=1h \| grep -i creds` に `could not get creds for repo` が出ない |
