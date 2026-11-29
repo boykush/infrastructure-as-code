@@ -12,7 +12,7 @@ description: 資格情報を入れる・入れ替える。Claude Code のトー�
   | 値 | 発行する場所 | 置き場 | 要る権限 |
   | --- | --- | --- | --- |
   | Claude Code のトークン | 鍵ごとの TechDocs（下の「Parameter Store の鍵」） | Parameter Store | — |
-  | DO の PAT | 鍵ごとの TechDocs（下の「Parameter Store の鍵」） | Parameter Store（`/secrets/digitalocean/cluster`） | `terraform/providers.tf` のコメント |
+  | DO の PAT | 鍵ごとの TechDocs（下の「Parameter Store の鍵」） | Parameter Store（`/secrets/digitalocean/cluster`） | 鍵ごとの TechDocs |
   | Cloudflare の API token | Cloudflare のダッシュボード | repo secret `CLOUDFLARE_API_TOKEN` | `terraform/providers.tf` のコメント |
   | HCP Terraform の API token（全 repo 共通） | 鍵ごとの TechDocs（下の「Parameter Store の鍵」） | Parameter Store（`/secrets/hcp-terraform/owners`） | — |
   | finlake の R2 token | 鍵ごとの TechDocs（下の「Parameter Store の鍵」） | Parameter Store | 鍵ごとの TechDocs |
@@ -80,7 +80,7 @@ tok=$(mise exec -- aws ssm get-parameter --with-decryption --region ap-northeast
 
 ## CI の token（DO・Cloudflare・HCP）
 
-人間に頼む：各コンソールで発行し直す。要る権限は `terraform/providers.tf` のコメント（DO・Cloudflare）にある。Cloudflare は値を repo secret に入れる。
+人間に頼む：各コンソールで発行し直す。要る権限は、DO は鍵ごとの TechDocs、Cloudflare は `terraform/providers.tf` のコメントにある。Cloudflare は値を repo secret に入れる。
 
 ```sh
 gh secret set CLOUDFLARE_API_TOKEN

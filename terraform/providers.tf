@@ -1,7 +1,7 @@
-# Authentication comes from DIGITALOCEAN_ACCESS_TOKEN, a custom-scoped PAT: kubernetes
-# and vpc (all), tag (create, read), account/actions/regions/sizes (read). Set locally;
-# CI reads it from Parameter Store (/secrets/digitalocean/cluster). The provider also accepts
-# DIGITALOCEAN_TOKEN; this name is the one doctl reads too, so one covers both tools.
+# Authentication comes from DIGITALOCEAN_ACCESS_TOKEN, a custom-scoped PAT whose scopes
+# are listed in the TechDocs of /secrets/digitalocean/cluster. Set locally; CI reads it
+# from that parameter. The provider also accepts DIGITALOCEAN_TOKEN; this name is the
+# one doctl reads too, so one covers both tools.
 provider "digitalocean" {}
 
 # Authentication comes from CLOUDFLARE_API_TOKEN, a scoped token rather than the
