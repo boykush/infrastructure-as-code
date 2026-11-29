@@ -1,6 +1,6 @@
 # Authentication comes from DIGITALOCEAN_ACCESS_TOKEN, a custom-scoped PAT: kubernetes
-# and vpc (all), tag (create, read), account/actions/regions/sizes (read). Set locally
-# and from the repository secret of the same name in CI. The provider also accepts
+# and vpc (all), tag (create, read), account/actions/regions/sizes (read). Set locally;
+# CI reads it from Parameter Store (/secrets/digitalocean/cluster). The provider also accepts
 # DIGITALOCEAN_TOKEN; this name is the one doctl reads too, so one covers both tools.
 provider "digitalocean" {}
 

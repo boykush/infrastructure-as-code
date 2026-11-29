@@ -365,6 +365,22 @@ spec:
 apiVersion: backstage.io/v1alpha1
 kind: Resource
 metadata:
+  name: digitalocean-cluster-personal-access-token
+  title: /secrets/digitalocean/cluster
+  description: >-
+    DigitalOcean の Personal access token。この repo の Terraform と doctl の workflow（node pool の停止・再開・状態、finlake sync、External Secrets Credential）がクラスタを扱うのに使う
+  annotations:
+    backstage.io/techdocs-ref: dir:./parameters/secrets/digitalocean/cluster
+spec:
+  type: ssm-parameter
+  owner: user:boykush
+  system: runtime
+  dependsOn:
+    - resource:aws-parameter-store
+---
+apiVersion: backstage.io/v1alpha1
+kind: Resource
+metadata:
   name: hcp-terraform-owners-team-token
   title: /secrets/hcp-terraform/owners
   description: >-
