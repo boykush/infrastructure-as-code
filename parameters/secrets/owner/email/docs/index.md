@@ -1,10 +1,8 @@
 # /secrets/owner/email
 
-owner のメールアドレス。資格情報ではないが、public repo に置かないためにここにある。
-Cloudflare Access が通す相手（`terraform/access.tf` の policy `Owner`）で、AWS の budget の通知先（`terraform/aws.tf`）でもある。
+owner のメールアドレス。Access が通す相手で、AWS の budget の通知先。資格情報ではないが、public repo に置かない。
 
-## 照合されるアドレスを確かめる
+## 書く値を確かめる
 
-Access が照合するのは、GitHub がログインしたアカウントについて返すアドレスで、GitHub のプロフィールに見えるものとは
-限らない。値を書く前・替える前に、Zero Trust ダッシュボードの
-GitHub のログイン方法で **Test** を押し、返ってきた `email` を見る。そのアドレスを AI が示すコマンドのプロンプトに貼る。
+Access が照合するのは、GitHub がログイン時に返すアドレス（プロフィールの表示と違うことがある）。
+Zero Trust ダッシュボードで GitHub のログイン方法の **Test** を押し、返ってきた `email` を AI が示すプロンプトに貼る。
