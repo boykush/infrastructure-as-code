@@ -408,3 +408,35 @@ spec:
   system: runtime
   dependsOn:
     - resource:aws-parameter-store
+---
+apiVersion: backstage.io/v1alpha1
+kind: Resource
+metadata:
+  name: github-access-login-oauth-client-secret
+  title: /secrets/github/access-login
+  description: >-
+    Cloudflare Access の GitHub ログインに使う OAuth App の Client secret。infrastructure-as-code の Terraform が Access の identity provider に渡す
+  annotations:
+    backstage.io/techdocs-ref: dir:./parameters/secrets/github/access-login
+spec:
+  type: ssm-parameter
+  owner: user:boykush
+  system: runtime
+  dependsOn:
+    - resource:aws-parameter-store
+---
+apiVersion: backstage.io/v1alpha1
+kind: Resource
+metadata:
+  name: owner-email-address
+  title: /secrets/owner/email
+  description: >-
+    owner のメールアドレス。資格情報ではないが public repo に置かない。Cloudflare Access が通す相手で、AWS の budget の通知先
+  annotations:
+    backstage.io/techdocs-ref: dir:./parameters/secrets/owner/email
+spec:
+  type: ssm-parameter
+  owner: user:boykush
+  system: runtime
+  dependsOn:
+    - resource:aws-parameter-store

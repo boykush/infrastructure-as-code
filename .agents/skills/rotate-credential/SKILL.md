@@ -49,6 +49,8 @@ parameter は1件ずつ catalog の Resource（type `ssm-parameter`、title が 
 | `/secrets/hcp-terraform/owners` | `mise run secret:write hcp-terraform/owners` | — | 下の「HCP の token が有効か」。両 repo の PR の Terraform を re-run し、`terraform init` と plan が通る |
 | `/secrets/digitalocean/cluster` | `mise run secret:write digitalocean/cluster` | — | 下の「DO の token が有効か」。PR の Terraform を re-run して plan が通り、`gh workflow run node-pool-status.yml` が通る。夜間の Park / Resume の次の run も見る——切れていると Resume が落ち、クラスタが朝に戻らない |
 | `/secrets/cloudflare/edge` | `mise run secret:write cloudflare/edge` | — | PR の Terraform を re-run し、plan が `data.cloudflare_zones.this` の 403 で止まらない |
+| `/secrets/github/access-login` | `mise run secret:write github/access-login` | 値が変わっていれば、PR の plan に `cloudflare_zero_trust_access_identity_provider.github` の差分が出る。merge 後の apply で Cloudflare に届いたら、Access の内側（Backstage など）に GitHub でログインできるかを人に確かめてもらい、通ったら古い secret を消してもらう | 次の PR の plan が通る |
+| `/secrets/owner/email` | `mise run secret:write owner/email` | — | 次の PR の plan が通り、`cloudflare_zero_trust_access_policy.owner` に差分が出ない（値を替えたときは出る） |
 | `/claude-code/oauth-token` | `mise run claude:token` | — | version が上がる。経路全体は、ai-review を入れた repo の次の PR の review で分かる |
 | `…/image-updater-git-creds/githubAppID`・`githubAppInstallationID` | `echo <値> \| mise run cluster:secret argocd image-updater-git-creds <key>` | — | 鍵と同じ |
 | `…/image-updater-git-creds/githubAppPrivateKey` | `mise run cluster:secret argocd image-updater-git-creds githubAppPrivateKey < <pem>` | 手元の PEM を消してもらう | image を更新した後、`argocd-image-updater` 名義の commit が main に積まれる。`kubectl -n argocd logs deployment/argocd-image-updater-controller --since=1h \| grep -i creds` に `could not get creds for repo` が出ない |
@@ -90,6 +92,5 @@ tok=$(mise exec -- aws ssm get-parameter --with-decryption --region ap-northeast
 
 `terraform/access.tf` の Access application は、owner の OAuth App で GitHub ログインする。GitHub には OAuth App を作る API が無いので、人間に頼む。
 
-- 作り方：Settings → Developer settings → OAuth Apps。Homepage URL は `https://boykush-zt.cloudflareaccess.com`、Authorization callback URL は `https://boykush-zt.cloudflareaccess.com/cdn-cgi/access/callback`。Client ID は `terraform/access.tf` に書き、Client secret は repo secret `ACCESS_GITHUB_CLIENT_SECRET`（CI が `TF_VAR_access_github_client_secret` で渡す）。
-- Client secret を替えるとき：OAuth App に新しい secret を足し、`ACCESS_GITHUB_CLIENT_SECRET` を差し替え、次の apply で Cloudflare に届いてから古い方を消す。
-- 通すメールアドレスは repo secret `ACCESS_OWNER_EMAIL`（public repo に置かない）。照合相手は GitHub がログインしたアカウントについて返すアドレスで、Zero Trust ダッシュボードの GitHub のログイン方法で Test を押すと見られる。
+- OAuth App の作り方・secret の足し方と消し方は、`/secrets/github/access-login` の TechDocs が持つ。Client ID は `terraform/access.tf` に書き、Client secret は Parameter Store（上の「Parameter Store の鍵」）。
+- 通すメールアドレスは `/secrets/owner/email`（public repo に置かない）。照合相手の確かめ方はその TechDocs にある。
