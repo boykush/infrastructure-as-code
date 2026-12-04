@@ -298,7 +298,7 @@ deployments:
   owners:
   - .
   active_owner: .
-  content_hash: sha256:70c3ca979719c885ad7fca77dd94156f63ccbb63dd97ebed09b80512e0bee243
+  content_hash: sha256:754163c9bbeb6348243548d9fd6fb0f5ab311087d0e2f4f00259dd0ff1f08e0a
 - kind: project-relative
   target: claude
   value: .claude/skills/run-finlake-sync
@@ -550,7 +550,7 @@ deployments:
   owners:
   - .
   active_owner: .
-  content_hash: sha256:70c3ca979719c885ad7fca77dd94156f63ccbb63dd97ebed09b80512e0bee243
+  content_hash: sha256:754163c9bbeb6348243548d9fd6fb0f5ab311087d0e2f4f00259dd0ff1f08e0a
 - kind: project-relative
   target: codex
   value: .agents/skills/run-finlake-sync
@@ -727,7 +727,7 @@ local_deployed_file_hashes:
   .agents/skills/local-setup/SKILL.md: sha256:32870fd84aa21991c3e6ad8a834d0f677826f3f5721f5778ec0eaad194f9bb02
   .agents/skills/rebuild-cluster/SKILL.md: sha256:acfec0a1cd182f55d1f7daf768574af004f39fa7e8602aba9998d1e9e7d3d64f
   .agents/skills/recover-ci-role/SKILL.md: sha256:632ed48db08c6b48bb5c322ab556ceeddda78156efe7dc4542a36f1d2cdf6c67
-  .agents/skills/rotate-credential/SKILL.md: sha256:70c3ca979719c885ad7fca77dd94156f63ccbb63dd97ebed09b80512e0bee243
+  .agents/skills/rotate-credential/SKILL.md: sha256:754163c9bbeb6348243548d9fd6fb0f5ab311087d0e2f4f00259dd0ff1f08e0a
   .agents/skills/run-finlake-sync/SKILL.md: sha256:57dfde1ecb8e80c316a524a21c5ccd87ebf9ac2ce9de2c163b5bc7b31d632aaa
   .claude/skills/add-claude-code-repo/SKILL.md: sha256:65057d5a6e0d3bcb962d77273b07b707396e839f17ff44754bd1f33bd912e754
   .claude/skills/add-github-app/SKILL.md: sha256:5b5d4c7b0b2bbeeb76d9fc75898d39e99865e5f8394a522b4afa4f5b3acd103a
@@ -736,5 +736,5 @@ local_deployed_file_hashes:
   .claude/skills/local-setup/SKILL.md: sha256:32870fd84aa21991c3e6ad8a834d0f677826f3f5721f5778ec0eaad194f9bb02
   .claude/skills/rebuild-cluster/SKILL.md: sha256:acfec0a1cd182f55d1f7daf768574af004f39fa7e8602aba9998d1e9e7d3d64f
   .claude/skills/recover-ci-role/SKILL.md: sha256:632ed48db08c6b48bb5c322ab556ceeddda78156efe7dc4542a36f1d2cdf6c67
-  .claude/skills/rotate-credential/SKILL.md: sha256:70c3ca979719c885ad7fca77dd94156f63ccbb63dd97ebed09b80512e0bee243
+  .claude/skills/rotate-credential/SKILL.md: sha256:754163c9bbeb6348243548d9fd6fb0f5ab311087d0e2f4f00259dd0ff1f08e0a
   .claude/skills/run-finlake-sync/SKILL.md: sha256:57dfde1ecb8e80c316a524a21c5ccd87ebf9ac2ce9de2c163b5bc7b31d632aaa
