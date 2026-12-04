@@ -37,7 +37,7 @@ mise run cluster:secret <namespace> <secret> <key>   # 値を貼って Ctrl-D
 
 ## Parameter Store の鍵
 
-parameter は1件ずつ catalog の Resource（type `ssm-parameter`、title が parameter のパス）になっている。人が GUI で操作する部分（発行する画面・付ける名前と権限・古い値の削除）がある鍵だけ、その Resource の TechDocs（`parameters/<パスの先頭の / を除いたもの>/docs/index.md`）が持つ。人にはそのページを渡し、値が出たら下のコマンドを示す。CLI で済む部分はここだけが持ち、TechDocs に書かない。
+parameter は1件ずつ catalog の Resource（type `ssm-parameter`。パスは annotation `boykush.github.io/ssm-parameter-path`）になっている。人が GUI で操作する部分（発行する画面・付ける名前と権限・古い値の削除）がある鍵だけ、その Resource の TechDocs（`parameters/<パスの先頭の / を除いたもの>/docs/index.md`）が持つ。人にはそのページを渡し、値が出たら下のコマンドを示す。CLI で済む部分はここだけが持ち、TechDocs に書かない。
 
 - 値を書くコマンドは、**main の checkout で**流してもらう。worktree の中の端末からは `aws login` の認証情報が見えず、`NoCredentials` で落ちる。パイプの先の `gh secret set` などは、前が落ちても空の値で成功するので、`tok=$(...) && printf %s "$tok" | ...` の形にする。
 - 書けたかは version だけで確かめ、値は出さない: `mise exec -- aws ssm get-parameter --region ap-northeast-1 --name <パス> --query 'Parameter.{Version:Version,LastModified:LastModifiedDate}'`。
