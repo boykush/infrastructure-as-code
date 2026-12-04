@@ -1,25 +1,19 @@
 # /secrets/github/access-login
 
-Cloudflare Access の GitHub ログインに使う OAuth App の Client secret。infrastructure-as-code の Terraform が
-Access の identity provider（`terraform/access.tf`）に渡す。期限は無く、漏れたときと OAuth App を作り直したときだけ替える。
+Access の GitHub ログインに使う OAuth App の Client secret。期限は無く、替えるのは漏れたときだけ。
 
-OAuth App は GitHub の [Settings → Developer settings → OAuth Apps](https://github.com/settings/developers) にある。
-Client ID が `terraform/access.tf` の `client_id` と同じものがそれ。
+OAuth App は [Settings → Developer settings → OAuth Apps](https://github.com/settings/developers) の、
+Client ID が `terraform/access.tf` と同じもの。
 
-## secret を足す
+## 入れ替える
 
-1. OAuth App を開き、**Generate a new client secret** を押す。GitHub は secret を複数持てるので、古い方はまだ消さない。
-2. 値は作成時の1回しか表示されない。AI が示すコマンドのプロンプトに貼るまで、画面を閉じない。
-3. AI から「apply で Cloudflare に届いた」と聞いたら、Access の内側（Backstage など）を開き、GitHub でログインできるか確かめる。
+1. **Generate a new client secret** を押し、値を AI が示すプロンプトに貼る（値は1回しか出ない）。古い secret はまだ残す。
+2. AI から apply が済んだと聞いたら、Backstage などに GitHub でログインできるか確かめる。
+3. 通ったら、古い secret を **Delete** する。
 
-## 古い secret を消す
+## OAuth App が消えたら
 
-ログインできたら、同じ画面で新しいもの以外の secret を **Delete** する。
-
-## 作り直す
-
-OAuth App が消えたときだけ。**New OAuth App** で次のように入れ、secret を足すところから上と同じ。
-Client ID が変わるので、AI に伝えて `terraform/access.tf` も替えてもらう。
+**New OAuth App** で次のように作り、上の 1 から進める。新しい Client ID は AI に伝える。
 
 - Homepage URL: `https://boykush-zt.cloudflareaccess.com`
 - Authorization callback URL: `https://boykush-zt.cloudflareaccess.com/cdn-cgi/access/callback`
