@@ -22,7 +22,7 @@ description: boykush の repo が Claude Code Actions のトークンを AWS か
     steps:
       - name: Fetch the Claude Code token
         id: claude-token
-        uses: boykush/workflows/.github/actions/claude-code-token@<sha>
+        uses: boykush/workflows/.github/actions/claude-code-token@<SHA> # v<version>
 
       - name: Run Claude Code
         uses: anthropics/claude-code-action@<sha>
