@@ -29,4 +29,4 @@ images:
   - name: ghcr.io/boykush/backstage-app
     newName: ghcr.io/boykush/backstage-app
     newTag: main
-    digest: sha256:d75ac4865c271b73580da9d5a6b38ce5b1ce3ccc80494ae8e4212bf4ddde4d0d
+    digest: sha256:c277950bc3aab7fb5e49ed2248558b872c372bc6bb4acadc9b068533898642d2
