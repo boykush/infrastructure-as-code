@@ -169,6 +169,42 @@ kubernetes:
     - jobs
     - cronjobs
 
+# The Cost Insights page. Nothing is fetched from a bill: backstage-app's client
+# computes every figure from costFormulas below.
+costInsights:
+  # Required by the plugin, which restates a cost as engineers' time. No one is
+  # paid here, so the number means nothing and is the plugin's own example.
+  engineerCost: 200000
+  products:
+    doksNodePool:
+      name: DOKS node pool
+    awsKms:
+      name: AWS KMS
+    awsParameterStore:
+      name: AWS Parameter Store
+
+# One line per thing billed: unitPrice (USD a month) times quantity, spread over
+# the month's days. product is a key above; entity is the catalog entity the
+# cost belongs to.
+costFormulas:
+  # The Droplet rate of terraform/variables.tf's node_size, at its monthly cap.
+  # Parking the node at night takes a few dollars off (node-pool-park.yml).
+  - product: doksNodePool
+    entity: resource:default/doks-cluster
+    unitPrice: 24
+    quantity: 1
+  # A key is $1 a month; one per entry of github_apps (terraform/variables.tf).
+  # Signing stays inside the free requests.
+  - product: awsKms
+    entity: resource:default/aws-kms
+    unitPrice: 1
+    quantity: 4
+  # Standard parameters at standard throughput are free, however many.
+  - product: awsParameterStore
+    entity: resource:default/aws-parameter-store
+    unitPrice: 0
+    quantity: 1
+
 # What coding agents connect to, through agentgateway as catalog-mcp.<domain>.
 # The default server at /api/mcp-actions/v1 is always exposed and always serves
 # every registered action, so agentgateway forwards to this named one alone and
