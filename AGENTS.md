@@ -75,7 +75,7 @@ boykush の個人アプリケーションを載せる Kubernetes 基盤の IaC �
 - **catalog の entity は、どれも各 repo の `catalog-info.yaml` から来る**（この repo の分は repo の root）。Backstage が GitHub Discovery で main から読む。どの repo にも属さないもの（User・System・GitHub App の台帳・共有の Resource）は github-management の `catalog/` にあり、その root の `catalog-info.yaml` の Location から辿る。書き方の決まりは skill `catalog-entity`（backstage-app の plugin `catalog-remote-mcp`）が持つ。
 - **kind を許すのは `app-config.yaml` の `catalog.rules`**。image の既定を置き換えるので、既定の kind も書き直してある。User は github-management の場所からだけ許す。1 entity でも弾かれると、そのファイルの location ごと落ちる。
 - **画面の設定（Home のリンク集・Catalog Graph）はこの repo の `app-config.yaml` が持つ**。`app.extensions` は配列なので、重ねると丸ごと置き換わる——どこか別の app-config に1つでも書くと、どちらかが消える。
-- **repo-reader App の権限を足さない**。鍵は Backstage の中にあり（取り出せる形）、App は owner の全 repo に install してある。足した権限は、そのまま全 repo に対する Backstage の権限になる。
+- **boykush-repo-reader App の権限を足さない**。鍵は Backstage の中にあり（取り出せる形）、App は owner の全 repo に install してある。足した権限は、そのまま全 repo に対する Backstage の権限になる。
 
 ## テレメトリー（`applications/otel-collector/`・`applications/jaeger/`）
 

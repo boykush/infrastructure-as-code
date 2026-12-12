@@ -269,7 +269,7 @@ variable "github_apps" {
       repositories = ["github-management"]
     },
     {
-      name         = "renovate"
+      name         = "boykush-renovate-app"
       repositories = ["renovate-runner"]
     },
     # renovate-runner, whose sweep approves Renovate's automerge-labelled PRs
@@ -279,7 +279,7 @@ variable "github_apps" {
     # App, or go in through the owner's bypass.
     # Dependabot's security updates are approved by dependabot-merge.
     {
-      name                = "pr-approver"
+      name                = "boykush-pr-approver"
       repositories        = ["renovate-runner", "livt"]
       main_only           = true
       dependabot_workflow = ".github/workflows/dependabot-merge.yml"
@@ -291,7 +291,7 @@ variable "github_apps" {
     # key. The list is who may sign; where a write lands is where it is installed.
     # dependabot-merge turns on auto-merge with it too.
     {
-      name                = "repo-writer"
+      name                = "boykush-repo-writer"
       repositories        = ["livt", "scraps"]
       dependabot_workflow = ".github/workflows/dependabot-merge.yml"
     },

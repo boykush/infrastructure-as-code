@@ -87,7 +87,7 @@ auth:
       # Safe only because Cloudflare Access lets no one but the owner reach the
       # pages that sign in.
       dangerouslyAllowOutsideDevelopment: true
-# Read as the repo-reader GitHub App: contents and metadata, read-only, on every
+# Read as the boykush-repo-reader GitHub App: contents and metadata, read-only, on every
 # repository of the owner. Unauthenticated, the catalog's refreshes alone would
 # overrun GitHub's 60 requests an hour. Only installation tokens are used, so the
 # client secret the schema asks for is never sent anywhere.

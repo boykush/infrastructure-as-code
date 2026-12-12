@@ -103,7 +103,7 @@ deployments:
   owners:
   - .
   active_owner: .
-  content_hash: sha256:d5d11cf6bb7ba2f998d8d5ea10d862ba948dd3e1ac659176177fbf2a92219445
+  content_hash: sha256:3ac454797d83f2da31ca9a9a6ebab88059bd67ff5b4d414715a0f7e7378ab0f2
 - kind: project-relative
   target: claude
   value: .claude/skills/add-mcp-server
@@ -355,7 +355,7 @@ deployments:
   owners:
   - .
   active_owner: .
-  content_hash: sha256:d5d11cf6bb7ba2f998d8d5ea10d862ba948dd3e1ac659176177fbf2a92219445
+  content_hash: sha256:3ac454797d83f2da31ca9a9a6ebab88059bd67ff5b4d414715a0f7e7378ab0f2
 - kind: project-relative
   target: codex
   value: .agents/skills/add-mcp-server
@@ -698,7 +698,7 @@ local_deployed_files:
 - .claude/skills/run-finlake-sync/SKILL.md
 local_deployed_file_hashes:
   .agents/skills/add-claude-code-repo/SKILL.md: sha256:546197522c9157869677d0ce916ac02fdd896694e8fa9d45006fba7278e207f8
-  .agents/skills/add-github-app/SKILL.md: sha256:d5d11cf6bb7ba2f998d8d5ea10d862ba948dd3e1ac659176177fbf2a92219445
+  .agents/skills/add-github-app/SKILL.md: sha256:3ac454797d83f2da31ca9a9a6ebab88059bd67ff5b4d414715a0f7e7378ab0f2
   .agents/skills/add-mcp-server/SKILL.md: sha256:87b3680562b35aa1831f8ae49db4940be34e16ac7576b16ee07412b63130991d
   .agents/skills/cluster-debug/SKILL.md: sha256:02c73eeda39fcab31505f09fa23b65907e2e53d74d1d7522a1175a78a48a3468
   .agents/skills/local-setup/SKILL.md: sha256:f5a5e463cd754ba80263711c0b1f9ac70d8879f8b3342d91cf9cafb53f94968e
@@ -707,7 +707,7 @@ local_deployed_file_hashes:
   .agents/skills/rotate-credential/SKILL.md: sha256:a0f05bda969256931897a7f16246624f521c95fa1208a6769ab1c0703769564c
   .agents/skills/run-finlake-sync/SKILL.md: sha256:57dfde1ecb8e80c316a524a21c5ccd87ebf9ac2ce9de2c163b5bc7b31d632aaa
   .claude/skills/add-claude-code-repo/SKILL.md: sha256:546197522c9157869677d0ce916ac02fdd896694e8fa9d45006fba7278e207f8
-  .claude/skills/add-github-app/SKILL.md: sha256:d5d11cf6bb7ba2f998d8d5ea10d862ba948dd3e1ac659176177fbf2a92219445
+  .claude/skills/add-github-app/SKILL.md: sha256:3ac454797d83f2da31ca9a9a6ebab88059bd67ff5b4d414715a0f7e7378ab0f2
   .claude/skills/add-mcp-server/SKILL.md: sha256:87b3680562b35aa1831f8ae49db4940be34e16ac7576b16ee07412b63130991d
   .claude/skills/cluster-debug/SKILL.md: sha256:02c73eeda39fcab31505f09fa23b65907e2e53d74d1d7522a1175a78a48a3468
   .claude/skills/local-setup/SKILL.md: sha256:f5a5e463cd754ba80263711c0b1f9ac70d8879f8b3342d91cf9cafb53f94968e

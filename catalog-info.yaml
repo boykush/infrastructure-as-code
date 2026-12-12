@@ -47,8 +47,8 @@ spec:
     - resource:r2
     - resource:terraform-state
     - resource:ghcr
-    - resource:image-updater-app
-    - resource:repo-reader-app
+    - resource:boykush-image-updater
+    - resource:boykush-repo-reader
     - resource:aws-parameter-store
 ---
 apiVersion: backstage.io/v1alpha1
@@ -202,7 +202,7 @@ kind: Resource
 metadata:
   name: github-image-updater-app-id
   description: >-
-    image-updater-app の App ID（数値）。Secret argocd/image-updater-git-creds に入る
+    boykush-image-updater の App ID（数値）。Secret argocd/image-updater-git-creds に入る
   annotations:
     boykush.github.io/ssm-parameter-path: /cluster-secrets/argocd/image-updater-git-creds/githubAppID
     backstage.io/techdocs-ref: dir:./parameters/cluster-secrets/argocd/image-updater-git-creds/githubAppID
@@ -218,7 +218,7 @@ kind: Resource
 metadata:
   name: github-image-updater-installation-id
   description: >-
-    image-updater-app の Installation ID。Secret argocd/image-updater-git-creds に入る
+    boykush-image-updater の Installation ID。Secret argocd/image-updater-git-creds に入る
   annotations:
     boykush.github.io/ssm-parameter-path: /cluster-secrets/argocd/image-updater-git-creds/githubAppInstallationID
     backstage.io/techdocs-ref: dir:./parameters/cluster-secrets/argocd/image-updater-git-creds/githubAppInstallationID
@@ -234,7 +234,7 @@ kind: Resource
 metadata:
   name: github-image-updater-private-key
   description: >-
-    image-updater-app の private key。Image Updater が main へ書き戻すときに署名する
+    boykush-image-updater の private key。Image Updater が main へ書き戻すときに署名する
   annotations:
     boykush.github.io/ssm-parameter-path: /cluster-secrets/argocd/image-updater-git-creds/githubAppPrivateKey
     backstage.io/techdocs-ref: dir:./parameters/cluster-secrets/argocd/image-updater-git-creds/githubAppPrivateKey
@@ -250,7 +250,7 @@ kind: Resource
 metadata:
   name: github-backstage-catalog-private-key
   description: >-
-    repo-reader-app の private key。Backstage が各 repo の catalog-info.yaml を読むときに署名する
+    boykush-repo-reader の private key。Backstage が各 repo の catalog-info.yaml を読むときに署名する
   annotations:
     boykush.github.io/ssm-parameter-path: /cluster-secrets/backstage/backstage-github-app/privateKey
     backstage.io/techdocs-ref: dir:./parameters/cluster-secrets/backstage/backstage-github-app/privateKey
