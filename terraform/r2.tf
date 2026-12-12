@@ -6,7 +6,7 @@
 #
 # Its token (read-write, shared by the sync CronJob and the MCP server) is
 # created in the dashboard, never through Terraform: a token resource
-# would put its secret into the HCP state.
+# would put its secret into the state.
 resource "cloudflare_r2_bucket" "finlake" {
   account_id = local.account_id
   name       = "finlake"

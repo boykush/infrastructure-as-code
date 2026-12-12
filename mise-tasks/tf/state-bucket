@@ -1,0 +1,40 @@
+#!/usr/bin/env bash
+#MISE description="Create or repair the S3 bucket Terraform state lives in"
+
+# Safe to re-run, and needed again when a role below is deleted and remade: the
+# policy follows the role it named, not the name. The state holds credentials,
+# so each role reaches its own repository's objects and can delete only the lock.
+set -euo pipefail
+export AWS_REGION=ap-northeast-1 AWS_PAGER=""
+account=509266991346
+bucket="boykush-terraform-state-$account"
+
+actual="$(aws sts get-caller-identity --query Account --output text)"
+if [ "$actual" != "$account" ]; then
+  echo "logged in to $actual, not $account" >&2
+  exit 1
+fi
+
+if ! aws s3api head-bucket --bucket "$bucket" --expected-bucket-owner "$account" 2> /dev/null; then
+  aws s3api create-bucket --bucket "$bucket" \
+    --create-bucket-configuration "LocationConstraint=$AWS_REGION" > /dev/null
+fi
+aws s3api put-public-access-block --bucket "$bucket" --public-access-block-configuration \
+  BlockPublicAcls=true,IgnorePublicAcls=true,BlockPublicPolicy=true,RestrictPublicBuckets=true
+aws s3api put-bucket-versioning --bucket "$bucket" --versioning-configuration Status=Enabled
+
+# <directory in the bucket> <role its CI runs as>
+statements=""
+while read -r directory role; do
+  principal="{\"AWS\":\"arn:aws:iam::$account:role/$role\"}"
+  state="arn:aws:s3:::$bucket/$directory/terraform.tfstate"
+  statements+="{\"Effect\":\"Allow\",\"Principal\":$principal,\"Action\":\"s3:ListBucket\",\"Resource\":\"arn:aws:s3:::$bucket\"},"
+  statements+="{\"Effect\":\"Allow\",\"Principal\":$principal,\"Action\":[\"s3:GetObject\",\"s3:PutObject\"],\"Resource\":[\"$state\",\"$state.tflock\"]},"
+  statements+="{\"Effect\":\"Allow\",\"Principal\":$principal,\"Action\":\"s3:DeleteObject\",\"Resource\":\"$state.tflock\"},"
+done << 'ROLES'
+infrastructure-as-code github-actions-terraform
+github-management github-actions-secrets-github-management-terraform
+ROLES
+aws s3api put-bucket-policy --bucket "$bucket" \
+  --policy "{\"Version\":\"2012-10-17\",\"Statement\":[${statements%,}]}"
+echo "ready: s3://$bucket" >&2

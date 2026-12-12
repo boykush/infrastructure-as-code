@@ -1,6 +1,6 @@
 # /secrets/hcp-terraform/owners
 
-HCP Terraform の `owners` team の Team token。どの repo の CI が読むかは `terraform/aws.tf` の `local.terraform_secrets`（この repo）と `terraform/variables.tf` の `secret_readers`（ほかの repo）が持つ。
+HCP Terraform の `owners` team の Team token。読むのは github-management の CI だけで、`terraform/variables.tf` の `secret_readers` が決める。
 期限の 30 日前と 7 日前に HCP Terraform から通知のメールが来る。期限は後から延ばせないので、入れ替えは作り直しになる。
 
 ## 発行する

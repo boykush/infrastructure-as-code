@@ -131,7 +131,7 @@ variable "access_owner_email" {
   }
 }
 
-# Lands in HCP state, as the provider has no write-only form of it. Unlike what
+# Lands in the state, as the provider has no write-only form of it. Unlike what
 # aws.tf keeps out of state, it opens nothing alone (GitHub hands its codes only
 # to the Access callback), and whoever can read state or CI already holds more:
 # the tunnel token, or an API token that rewrites Access outright.

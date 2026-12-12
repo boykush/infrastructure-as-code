@@ -126,6 +126,7 @@ resource "cloudflare_zero_trust_access_application" "mcp" {
     dynamic_client_registration = {
       enabled                = true
       allow_any_on_localhost = true
+      allow_any_on_loopback  = true
       allowed_uris = [
         "https://claude.ai/api/mcp/auth_callback",
         "https://claude.com/api/mcp/auth_callback",
