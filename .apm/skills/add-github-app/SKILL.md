@@ -12,7 +12,7 @@ description: GitHub App の private key を AWS KMS に入れ、指定した rep
 
 ## App を1つ入れる
 
-**1. `terraform/variables.tf` の `github_apps` に足す。** `name` は GitHub 上の App 名をそのまま書き（AGENTS.md の「App の名前は GitHub 上の名前に揃える」）、KMS の alias と role の名前になる。`repositories` がその App として署名できる repo になる。main の run からだけ署名させる App は `main_only = true` にする（理由はそこのコメント）。
+**1. `terraform/variables.tf` の `github_apps` に足す。** `name` は catalog の `name` と同じにする（AGENTS.md の「App は catalog の `name` で指す」）。KMS の alias と role の名前になる。`repositories` がその App として署名できる repo になる。main の run からだけ署名させる App は `main_only = true` にする（理由はそこのコメント）。
 
 **2. merge する。** apply はローカルでやらない。key も role も merge 後の CI の同じ apply の中で作れる（AGENTS.md の「CI の policy は、これから作る role を文字列で名指しする」）。
 
