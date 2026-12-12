@@ -422,7 +422,7 @@ data "aws_iam_policy_document" "terraform" {
       "arn:aws:iam::${local.aws_account_id}:role/${local.external_secrets_role_name}",
       "arn:aws:iam::${local.aws_account_id}:user/${local.external_secrets_user_name}",
       ], [
-      for name in concat(values(local.github_app_role_names), values(local.secret_role_names)) :
+      for name in concat(values(local.github_app_role_names), values(local.secret_role_names), [local.github_management_role_name]) :
       "arn:aws:iam::${local.aws_account_id}:role/${name}"
     ])
   }
@@ -461,6 +461,7 @@ data "aws_iam_policy_document" "terraform" {
       "kms:ListResourceTags",
       "kms:ScheduleKeyDeletion",
       "kms:UpdateAlias",
+      "kms:UpdateKeyDescription",
     ]
 
     resources = [

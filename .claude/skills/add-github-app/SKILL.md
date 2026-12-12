@@ -12,7 +12,7 @@ description: GitHub App の private key を AWS KMS に入れ、指定した rep
 
 ## App を1つ入れる
 
-**1. `terraform/variables.tf` の `github_apps` に足す。** `name` が KMS の alias と role の名前になり、`repositories` がその App として署名できる repo になる。main の run からだけ署名させる App は `main_only = true` にする（理由はそこのコメント）。
+**1. `terraform/variables.tf` の `github_apps` に足す。** `name` は GitHub 上の App 名をそのまま書き（AGENTS.md の「App の名前は GitHub 上の名前に揃える」）、KMS の alias と role の名前になる。`repositories` がその App として署名できる repo になる。main の run からだけ署名させる App は `main_only = true` にする（理由はそこのコメント）。
 
 **2. merge する。** apply はローカルでやらない。key も role も merge 後の CI の同じ apply の中で作れる（AGENTS.md の「CI の policy は、これから作る role を文字列で名指しする」）。
 
@@ -28,7 +28,7 @@ mise run app:key-import <name> ~/Downloads/<app>.private-key.pem
 
 **手元に PEM が無ければ App の設定で作り直す。** repo secret に入れた鍵は読み出せないので、既に secret に置いてある App を移すときは必ずこうなる。App は private key を複数持てるので、**新しい鍵を生成 → KMS に入れる → workflow を差し替える → 古い鍵を App から revoke** の順なら、途中で動かない時間ができない。同じことが `image-updater` の鍵（`mise run cluster:secret`）にも当てはまる。
 
-**4. App の id を台帳に足す。** github-management の `catalog/github-apps.yaml` に `<name>-app` の Resource を書き、annotation に App ID か Client ID を入れる。同じ値を boykush/workflows の `github-app-token` の表にも足す——workflow が渡すのは App 名だけなので、名前から id を引けないとトークンは出ない。
+**4. App の id を台帳に足す。** github-management の `catalog/github-apps.yaml` に同じ名前の Resource を書き、annotation に App ID か Client ID を入れる。同じ値を boykush/workflows の `github-app-token` の表にも足す——workflow が渡すのは App 名だけなので、名前から id を引けないとトークンは出ない。
 
 **5. 使う側の repo の workflow を差し替える。**
 
