@@ -16,7 +16,7 @@ spec:
     # targetRevision is the version, bumped by Renovate like the remote bases.
     - repoURL: https://opencost.github.io/opencost-helm-chart
       chart: opencost
-      targetRevision: 2.5.33
+      targetRevision: 2.5.35
       helm:
         # A string rather than valuesObject: Argo CD drops nulls from the object,
         # and the null below is what takes the chart's rollingUpdate away.
