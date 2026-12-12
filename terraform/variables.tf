@@ -93,12 +93,8 @@ variable "tunnel_routes" {
       subdomain = "catalog-mcp"
       service   = "http://agentgateway.agentgateway.svc.cluster.local:3000"
     },
-    # The ways in for a workflow, which has no browser to log in with. Access is
-    # not in front of them: agentgateway checks the run's own OIDC token.
-    {
-      subdomain = "jaeger-mcp-ci"
-      service   = "http://agentgateway.agentgateway.svc.cluster.local:3000"
-    },
+    # The way in for a workflow, which has no browser to log in with. Access is
+    # not in front of it: agentgateway checks the run's own OIDC token.
     {
       subdomain = "catalog-mcp-ci"
       service   = "http://agentgateway.agentgateway.svc.cluster.local:3000"
