@@ -167,6 +167,28 @@ resource "aws_kms_external_key" "github_app" {
   }
 }
 
+# Renamed from terraform-ci. Without this the key would be replaced, and its
+# material can be imported only once.
+moved {
+  from = aws_kms_external_key.github_app["terraform-ci"]
+  to   = aws_kms_external_key.github_app["boykush-github-management"]
+}
+
+moved {
+  from = aws_kms_alias.github_management
+  to   = aws_kms_alias.github_app["boykush-github-management"]
+}
+
+moved {
+  from = aws_iam_role.github_management
+  to   = aws_iam_role.github_app["boykush-github-management"]
+}
+
+moved {
+  from = aws_iam_role_policy.github_management
+  to   = aws_iam_role_policy.github_app["boykush-github-management"]
+}
+
 # Workflows name the key through its alias, so replacing the material — a new
 # key, since KMS binds one import per key forever — leaves them untouched.
 resource "aws_kms_alias" "github_app" {
@@ -422,7 +444,7 @@ data "aws_iam_policy_document" "terraform" {
       "arn:aws:iam::${local.aws_account_id}:role/${local.external_secrets_role_name}",
       "arn:aws:iam::${local.aws_account_id}:user/${local.external_secrets_user_name}",
       ], [
-      for name in concat(values(local.github_app_role_names), values(local.secret_role_names), [local.github_management_role_name]) :
+      for name in concat(values(local.github_app_role_names), values(local.secret_role_names)) :
       "arn:aws:iam::${local.aws_account_id}:role/${name}"
     ])
   }

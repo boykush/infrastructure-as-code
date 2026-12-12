@@ -265,7 +265,7 @@ variable "github_apps" {
 
   default = [
     {
-      name         = "terraform-ci"
+      name         = "boykush-github-management"
       repositories = ["github-management"]
     },
     {
