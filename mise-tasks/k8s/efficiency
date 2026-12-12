@@ -1,0 +1,56 @@
+#!/usr/bin/env bash
+#MISE description="Show what each container uses of the CPU and memory it requests (mise run k8s:kubeconfig first)"
+
+# A reading of this moment, not an average: take several, busy hours included,
+# before lowering a request, and size memory by the highest one. Replicas of a
+# container are added up. "-" means it requests nothing.
+set -euo pipefail
+
+requests='{{range .items}}{{$ns := .metadata.namespace}}{{if eq .status.phase "Running"}}
+{{- range .spec.initContainers}}{{if .restartPolicy}}request {{$ns}} {{.name}} {{with .resources.requests}}{{or .cpu "0"}} {{or .memory "0"}}{{else}}0 0{{end}}{{"\n"}}{{end}}{{end}}
+{{- range .spec.containers}}request {{$ns}} {{.name}} {{with .resources.requests}}{{or .cpu "0"}} {{or .memory "0"}}{{else}}0 0{{end}}{{"\n"}}{{end}}
+{{- end}}{{end}}'
+nodes='{{range .items}}node - - {{.status.allocatable.cpu}} {{.status.allocatable.memory}}{{"\n"}}{{end}}'
+
+# Each on its own line, so that a failed call stops the script.
+requested=$(kubectl get pods --all-namespaces --output go-template="$requests")
+used=$(kubectl top pods --all-namespaces --containers --no-headers)
+allocatable=$(kubectl get nodes --output go-template="$nodes")
+
+{
+  printf '%s\n%s\n' "$allocatable" "$requested"
+  awk '{ print "use", $1, $3, $4, $5 }' <<<"$used"
+} | awk '
+  function cpu(v) {
+    if (v ~ /n$/) return v / 1e6
+    if (v ~ /u$/) return v / 1e3
+    return v ~ /m$/ ? v + 0 : v * 1000
+  }
+  function mem(v) {
+    if (v ~ /Ki$/) return v / 1024
+    if (v ~ /Mi$/) return v + 0
+    if (v ~ /Gi$/) return v * 1024
+    if (v ~ /k$/) return v * 1e3 / 1048576
+    if (v ~ /M$/) return v * 1e6 / 1048576
+    if (v ~ /G$/) return v * 1e9 / 1048576
+    return v / 1048576
+  }
+  function pct(part, whole) { return whole > 0 ? sprintf("%.0f%%", 100 * part / whole) : "-" }
+  function row(name, c, cr, m, mr) {
+    return sprintf("%-52s %6.0f %6.0f %6s   %6.0f %6.0f %6s", name, c, cr, pct(c, cr), m, mr, pct(m, mr))
+  }
+  NF < 5 { next }
+  $1 == "node" { nc += cpu($4); nm += mem($5); next }
+  { key = $2 "/" $3; seen[key] = 1 }
+  $1 == "request" { rc[key] += cpu($4); rm[key] += mem($5); trc += cpu($4); trm += mem($5) }
+  $1 == "use" { uc[key] += cpu($4); um[key] += mem($5); tuc += cpu($4); tum += mem($5) }
+  END {
+    printf "%-52s %6s %6s %6s   %6s %6s %6s\n", "", "CPU m", "req", "eff", "Mem Mi", "req", "eff"
+    fflush()  # or the header comes out after the rows sort prints
+    sorted = "sort"
+    for (key in seen) print row(key, uc[key], rc[key], um[key], rm[key]) | sorted
+    close(sorted)
+    print row("total", tuc, trc, tum, trm)
+    print row("total against the node", tuc, nc, tum, nm)
+  }
+'
