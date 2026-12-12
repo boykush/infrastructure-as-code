@@ -14,10 +14,11 @@ on:
       - "mise.toml"
       - ".github/workflows/terraform.yml"
 
-# Serialize runs so state operations never overlap (belt and braces alongside
-# the state lock).
+# One queue per ref, so that applies on main run one at a time. GitHub keeps only the
+# newest waiting run of a group: shared with pull requests, a plan would push a merged
+# change's apply out of it. Across refs the state lock does the waiting (-lock-timeout).
 concurrency:
-  group: terraform
+  group: terraform-${{ github.ref }}
   cancel-in-progress: false
 
 permissions:
@@ -125,10 +126,10 @@ jobs:
         if: github.event_name == 'pull_request'
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: tfcmt plan -- terraform plan -input=false -no-color
+        run: tfcmt plan -- terraform plan -input=false -lock-timeout=10m -no-color
 
       - name: Terraform Apply
         if: github.event_name == 'push'
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: tfcmt apply -- terraform apply -input=false -auto-approve -no-color
+        run: tfcmt apply -- terraform apply -input=false -lock-timeout=10m -auto-approve -no-color
