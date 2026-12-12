@@ -15,9 +15,4 @@ dependencies:
     - boykush/backstage-app/agent-plugins/catalog-remote-mcp#c48cf80dbdf9fba7df82089c076a826bcb344815 # catalog-remote-mcp--v0.2.0
     # The plugin this repository ships, taken from here as the same package its consumers get.
     - ./plugins/jaeger-remote-mcp
-  mcp:
-    # Servers only this repository's agents call, so no plugin ships them.
-    - name: opencost
-      registry: false
-      transport: http
-      url: https://opencost-mcp.boykush.com/mcp
+  mcp: []

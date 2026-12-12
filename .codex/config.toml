@@ -1,9 +1,6 @@
 [mcp_servers.jaeger]
 url = "https://jaeger-mcp.boykush.com/mcp"
 
-[mcp_servers.opencost]
-url = "https://opencost-mcp.boykush.com/mcp"
-
 [mcp_servers.adr]
 url = "https://adr-mcp.boykush.com/mcp"
 

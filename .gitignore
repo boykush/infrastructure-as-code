@@ -1,7 +1,7 @@
 # Local .terraform directories
 **/.terraform/*
 
-# .tfstate files (state lives in HCP Terraform, never commit it)
+# .tfstate files (state lives in S3, never commit it)
 *.tfstate
 *.tfstate.*
 

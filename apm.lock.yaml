@@ -1,5 +1,8 @@
-lockfile_version: '1'
-apm_version: 0.35.0
+lockfile_version: '4'
+apm_version: 0.39.4
+manifest_targets:
+- claude
+- codex
 dependencies:
 - repo_url: _local/jaeger-remote-mcp
   name: jaeger-remote-mcp
@@ -7,7 +10,7 @@ dependencies:
   package_type: apm_package
   source: local
   local_path: ./plugins/jaeger-remote-mcp
-  content_hash: sha256:f3acd726abedc52463296a9b15b5e4091bfdd3b3c1b7b10b86589fab57c6698b
+  content_hash: sha256:f996e8d7ec41834b7b0e59f8419b5ae23bfb9bc1247067c0a65e8acbf1725197
 - repo_url: boykush/adr
   name: adr-remote-mcp
   host: github.com
@@ -45,7 +48,7 @@ dependencies:
     .claude/skills/ade-rule-dsl/references/dsl-reference.md: sha256:f1902a0e36446191ca0bdfe6542360c58ff3374e4285fec3a2c87f119ae42a84
     .claude/skills/adr-check/SKILL.md: sha256:0a96dea6cda4f3dc8e3a570befa669a5d81e506960ad19e4b61325a5c409b26d
     .claude/skills/adr-review/SKILL.md: sha256:7db35c60c4f6922baaf1118445ef6282dc4ed01454ea1ebab4ef6f358790eb67
-  content_hash: sha256:59c0853c4fef2ad5971b2a653cf2bdd9cab710a64827cd97f23b4d73c0e9dc20
+  content_hash: sha256:ebafa291bd69df9c545ba0f99d72c757c816cdfedf0ac778a97651d77f9b5595
 - repo_url: boykush/backstage-app
   name: catalog-remote-mcp
   host: github.com
@@ -63,7 +66,7 @@ dependencies:
   deployed_file_hashes:
     .agents/skills/catalog-entity/SKILL.md: sha256:f0ae813299899965717f3e9b7cf269f4df4f4f0b305989d7126d49acf60d80d5
     .claude/skills/catalog-entity/SKILL.md: sha256:f0ae813299899965717f3e9b7cf269f4df4f4f0b305989d7126d49acf60d80d5
-  content_hash: sha256:e89c3bd0993f89860eb1ef0fb5b9bc8f5ab31a8824151843a8fe2c4066e398d2
+  content_hash: sha256:1fe8ede2d0aa7c89227a2b74e3e21e7dc9e1ee133609ba289c808bdf19d250b9
 deployments:
 - kind: project-relative
   target: claude
@@ -82,7 +85,7 @@ deployments:
   owners:
   - .
   active_owner: .
-  content_hash: sha256:65057d5a6e0d3bcb962d77273b07b707396e839f17ff44754bd1f33bd912e754
+  content_hash: sha256:546197522c9157869677d0ce916ac02fdd896694e8fa9d45006fba7278e207f8
 - kind: project-relative
   target: claude
   value: .claude/skills/add-github-app
@@ -100,7 +103,7 @@ deployments:
   owners:
   - .
   active_owner: .
-  content_hash: sha256:5b5d4c7b0b2bbeeb76d9fc75898d39e99865e5f8394a522b4afa4f5b3acd103a
+  content_hash: sha256:6ae518edfc9a4be02200967517e80cac8b061974d46f468ce90000bdb52caafc
 - kind: project-relative
   target: claude
   value: .claude/skills/add-mcp-server
@@ -244,7 +247,7 @@ deployments:
   owners:
   - .
   active_owner: .
-  content_hash: sha256:32870fd84aa21991c3e6ad8a834d0f677826f3f5721f5778ec0eaad194f9bb02
+  content_hash: sha256:f5a5e463cd754ba80263711c0b1f9ac70d8879f8b3342d91cf9cafb53f94968e
 - kind: project-relative
   target: claude
   value: .claude/skills/rebuild-cluster
@@ -298,7 +301,7 @@ deployments:
   owners:
   - .
   active_owner: .
-  content_hash: sha256:754163c9bbeb6348243548d9fd6fb0f5ab311087d0e2f4f00259dd0ff1f08e0a
+  content_hash: sha256:a0f05bda969256931897a7f16246624f521c95fa1208a6769ab1c0703769564c
 - kind: project-relative
   target: claude
   value: .claude/skills/run-finlake-sync
@@ -334,7 +337,7 @@ deployments:
   owners:
   - .
   active_owner: .
-  content_hash: sha256:65057d5a6e0d3bcb962d77273b07b707396e839f17ff44754bd1f33bd912e754
+  content_hash: sha256:546197522c9157869677d0ce916ac02fdd896694e8fa9d45006fba7278e207f8
 - kind: project-relative
   target: codex
   value: .agents/skills/add-github-app
@@ -352,7 +355,7 @@ deployments:
   owners:
   - .
   active_owner: .
-  content_hash: sha256:5b5d4c7b0b2bbeeb76d9fc75898d39e99865e5f8394a522b4afa4f5b3acd103a
+  content_hash: sha256:6ae518edfc9a4be02200967517e80cac8b061974d46f468ce90000bdb52caafc
 - kind: project-relative
   target: codex
   value: .agents/skills/add-mcp-server
@@ -496,7 +499,7 @@ deployments:
   owners:
   - .
   active_owner: .
-  content_hash: sha256:32870fd84aa21991c3e6ad8a834d0f677826f3f5721f5778ec0eaad194f9bb02
+  content_hash: sha256:f5a5e463cd754ba80263711c0b1f9ac70d8879f8b3342d91cf9cafb53f94968e
 - kind: project-relative
   target: codex
   value: .agents/skills/rebuild-cluster
@@ -550,7 +553,7 @@ deployments:
   owners:
   - .
   active_owner: .
-  content_hash: sha256:754163c9bbeb6348243548d9fd6fb0f5ab311087d0e2f4f00259dd0ff1f08e0a
+  content_hash: sha256:a0f05bda969256931897a7f16246624f521c95fa1208a6769ab1c0703769564c
 - kind: project-relative
   target: codex
   value: .agents/skills/run-finlake-sync
@@ -577,7 +580,7 @@ deployments:
   owners:
   - .
   active_owner: .
-  content_hash: null
+  content_hash: sha256:36d4a09e8e98d7a75c71da8206656d657790a8010d2fb438a0a82704401e261b
 - kind: uri
   target: mcp
   value: catalog
@@ -586,7 +589,7 @@ deployments:
   owners:
   - .
   active_owner: .
-  content_hash: null
+  content_hash: sha256:73bd04c523479d4b954cc515a75714d793fa7279ee7857f264a2aa02fddc07ce
 - kind: uri
   target: mcp
   value: jaeger
@@ -595,16 +598,7 @@ deployments:
   owners:
   - .
   active_owner: .
-  content_hash: null
-- kind: uri
-  target: mcp
-  value: opencost
-  runtime: claude
-  scope: project
-  owners:
-  - .
-  active_owner: .
-  content_hash: null
+  content_hash: sha256:dcb5333477f4e04151b8e1cfe28a1c3685672fba1fa78ca9072b9dbbd202bdfc
 - kind: uri
   target: mcp
   value: adr
@@ -613,7 +607,7 @@ deployments:
   owners:
   - .
   active_owner: .
-  content_hash: null
+  content_hash: sha256:4655cb687e1b480b14cf69b0be0373c9e292e507557b14df20c77fd4e32651bf
 - kind: uri
   target: mcp
   value: catalog
@@ -622,7 +616,7 @@ deployments:
   owners:
   - .
   active_owner: .
-  content_hash: null
+  content_hash: sha256:08ee15db46ac49b98840a61b38f17a3c708c439be679b12d12cac347e8120581
 - kind: uri
   target: mcp
   value: jaeger
@@ -631,21 +625,11 @@ deployments:
   owners:
   - .
   active_owner: .
-  content_hash: null
-- kind: uri
-  target: mcp
-  value: opencost
-  runtime: codex
-  scope: project
-  owners:
-  - .
-  active_owner: .
-  content_hash: null
+  content_hash: sha256:3c33fa4ae634afe29948d7b037625a7b8a2f638651b5f34da659203a4514880a
 mcp_servers:
 - adr
 - catalog
 - jaeger
-- opencost
 mcp_configs:
   adr:
     name: adr
@@ -662,22 +646,15 @@ mcp_configs:
     transport: http
     registry: false
     url: https://jaeger-mcp.boykush.com/mcp
-  opencost:
-    name: opencost
-    transport: http
-    registry: false
-    url: https://opencost-mcp.boykush.com/mcp
 mcp_target_servers:
   claude:
   - adr
   - catalog
   - jaeger
-  - opencost
   codex:
   - adr
   - catalog
   - jaeger
-  - opencost
 mcp_config_provenance:
   adr: adr-remote-mcp
   catalog: catalog-remote-mcp
@@ -720,21 +697,21 @@ local_deployed_files:
 - .claude/skills/run-finlake-sync
 - .claude/skills/run-finlake-sync/SKILL.md
 local_deployed_file_hashes:
-  .agents/skills/add-claude-code-repo/SKILL.md: sha256:65057d5a6e0d3bcb962d77273b07b707396e839f17ff44754bd1f33bd912e754
-  .agents/skills/add-github-app/SKILL.md: sha256:5b5d4c7b0b2bbeeb76d9fc75898d39e99865e5f8394a522b4afa4f5b3acd103a
+  .agents/skills/add-claude-code-repo/SKILL.md: sha256:546197522c9157869677d0ce916ac02fdd896694e8fa9d45006fba7278e207f8
+  .agents/skills/add-github-app/SKILL.md: sha256:6ae518edfc9a4be02200967517e80cac8b061974d46f468ce90000bdb52caafc
   .agents/skills/add-mcp-server/SKILL.md: sha256:87b3680562b35aa1831f8ae49db4940be34e16ac7576b16ee07412b63130991d
   .agents/skills/cluster-debug/SKILL.md: sha256:02c73eeda39fcab31505f09fa23b65907e2e53d74d1d7522a1175a78a48a3468
-  .agents/skills/local-setup/SKILL.md: sha256:32870fd84aa21991c3e6ad8a834d0f677826f3f5721f5778ec0eaad194f9bb02
+  .agents/skills/local-setup/SKILL.md: sha256:f5a5e463cd754ba80263711c0b1f9ac70d8879f8b3342d91cf9cafb53f94968e
   .agents/skills/rebuild-cluster/SKILL.md: sha256:acfec0a1cd182f55d1f7daf768574af004f39fa7e8602aba9998d1e9e7d3d64f
   .agents/skills/recover-ci-role/SKILL.md: sha256:632ed48db08c6b48bb5c322ab556ceeddda78156efe7dc4542a36f1d2cdf6c67
-  .agents/skills/rotate-credential/SKILL.md: sha256:754163c9bbeb6348243548d9fd6fb0f5ab311087d0e2f4f00259dd0ff1f08e0a
+  .agents/skills/rotate-credential/SKILL.md: sha256:a0f05bda969256931897a7f16246624f521c95fa1208a6769ab1c0703769564c
   .agents/skills/run-finlake-sync/SKILL.md: sha256:57dfde1ecb8e80c316a524a21c5ccd87ebf9ac2ce9de2c163b5bc7b31d632aaa
-  .claude/skills/add-claude-code-repo/SKILL.md: sha256:65057d5a6e0d3bcb962d77273b07b707396e839f17ff44754bd1f33bd912e754
-  .claude/skills/add-github-app/SKILL.md: sha256:5b5d4c7b0b2bbeeb76d9fc75898d39e99865e5f8394a522b4afa4f5b3acd103a
+  .claude/skills/add-claude-code-repo/SKILL.md: sha256:546197522c9157869677d0ce916ac02fdd896694e8fa9d45006fba7278e207f8
+  .claude/skills/add-github-app/SKILL.md: sha256:6ae518edfc9a4be02200967517e80cac8b061974d46f468ce90000bdb52caafc
   .claude/skills/add-mcp-server/SKILL.md: sha256:87b3680562b35aa1831f8ae49db4940be34e16ac7576b16ee07412b63130991d
   .claude/skills/cluster-debug/SKILL.md: sha256:02c73eeda39fcab31505f09fa23b65907e2e53d74d1d7522a1175a78a48a3468
-  .claude/skills/local-setup/SKILL.md: sha256:32870fd84aa21991c3e6ad8a834d0f677826f3f5721f5778ec0eaad194f9bb02
+  .claude/skills/local-setup/SKILL.md: sha256:f5a5e463cd754ba80263711c0b1f9ac70d8879f8b3342d91cf9cafb53f94968e
   .claude/skills/rebuild-cluster/SKILL.md: sha256:acfec0a1cd182f55d1f7daf768574af004f39fa7e8602aba9998d1e9e7d3d64f
   .claude/skills/recover-ci-role/SKILL.md: sha256:632ed48db08c6b48bb5c322ab556ceeddda78156efe7dc4542a36f1d2cdf6c67
-  .claude/skills/rotate-credential/SKILL.md: sha256:754163c9bbeb6348243548d9fd6fb0f5ab311087d0e2f4f00259dd0ff1f08e0a
+  .claude/skills/rotate-credential/SKILL.md: sha256:a0f05bda969256931897a7f16246624f521c95fa1208a6769ab1c0703769564c
   .claude/skills/run-finlake-sync/SKILL.md: sha256:57dfde1ecb8e80c316a524a21c5ccd87ebf9ac2ce9de2c163b5bc7b31d632aaa

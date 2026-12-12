@@ -30,8 +30,8 @@ spec:
       containers:
         - name: cloudflared
           # Image Updater only follows Applications an ImageUpdater CR names,
-          # and no CR names this one, so this tag is bumped by hand.
-          image: cloudflare/cloudflared:2026.10.4
+          # and no CR names this one, so Renovate bumps this tag (renovate.json).
+          image: cloudflare/cloudflared:2026.12.0
           # The entrypoint is `cloudflared --no-autoupdate`, so the binary will
           # not replace itself and drift from the tag pinned above.
           args:

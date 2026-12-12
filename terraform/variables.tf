@@ -79,10 +79,6 @@ variable "tunnel_routes" {
       subdomain = "jaeger"
       service   = "http://jaeger.jaeger.svc.cluster.local:16686"
     },
-    {
-      subdomain = "opencost"
-      service   = "http://opencost.opencost.svc.cluster.local:9090"
-    },
     # Not public: Access is in front of these (access.tf), and agentgateway
     # checks the JWT it adds.
     {
@@ -94,19 +90,11 @@ variable "tunnel_routes" {
       service   = "http://agentgateway.agentgateway.svc.cluster.local:3000"
     },
     {
-      subdomain = "opencost-mcp"
-      service   = "http://agentgateway.agentgateway.svc.cluster.local:3000"
-    },
-    {
       subdomain = "catalog-mcp"
       service   = "http://agentgateway.agentgateway.svc.cluster.local:3000"
     },
-    # The ways in for a workflow, which has no browser to log in with. Access is
-    # not in front of them: agentgateway checks the run's own OIDC token.
-    {
-      subdomain = "jaeger-mcp-ci"
-      service   = "http://agentgateway.agentgateway.svc.cluster.local:3000"
-    },
+    # The way in for a workflow, which has no browser to log in with. Access is
+    # not in front of it: agentgateway checks the run's own OIDC token.
     {
       subdomain = "catalog-mcp-ci"
       service   = "http://agentgateway.agentgateway.svc.cluster.local:3000"
@@ -131,7 +119,7 @@ variable "access_owner_email" {
   }
 }
 
-# Lands in HCP state, as the provider has no write-only form of it. Unlike what
+# Lands in the state, as the provider has no write-only form of it. Unlike what
 # aws.tf keeps out of state, it opens nothing alone (GitHub hands its codes only
 # to the Access callback), and whoever can read state or CI already holds more:
 # the tunnel token, or an API token that rewrites Access outright.
@@ -203,7 +191,7 @@ variable "claude_code_repositories" {
 
 variable "secrets_parameter_path" {
   type        = string
-  description = "Parameter Store path holding secrets, as <path>/<issuer>/<name> (e.g. hcp-terraform/owners). The values are written with `mise run secret:write`, never by Terraform."
+  description = "Parameter Store path holding secrets, as <path>/<issuer>/<name> (e.g. digitalocean/cluster). The values are written with `mise run secret:write`, never by Terraform."
   default     = "/secrets"
 
   validation {
@@ -218,7 +206,7 @@ variable "secret_readers" {
     # Trust main only. Right for anything that runs on schedule or dispatch; a
     # reader a pull request needs (a plan) must leave it false.
     main_only = bool
-    # Names under secrets_parameter_path.
+    # Names under secrets_parameter_path; none for a role that only needs the state.
     secrets = list(string)
   }))
   description = "Workflows other than this repository's Terraform that read secrets, each through a role of its own named github-actions-secrets-<key>. This repository's Terraform reads with the role it applies with."
@@ -226,7 +214,7 @@ variable "secret_readers" {
     github-management-terraform = {
       repository = "github-management"
       main_only  = false
-      secrets    = ["hcp-terraform/owners"]
+      secrets    = []
     }
     # Node pool park, resume and status, and finlake sync: doctl on schedule or
     # dispatch, never on a pull request.
