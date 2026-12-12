@@ -268,9 +268,11 @@ variable "github_apps" {
       name         = "terraform-ci"
       repositories = ["github-management"]
     },
+    # github-management reads every repository's Dependabot alerts with it, in the
+    # daily check of their deadlines.
     {
       name         = "renovate"
-      repositories = ["renovate-runner"]
+      repositories = ["renovate-runner", "github-management"]
     },
     # renovate-runner, whose sweep approves Renovate's automerge-labelled PRs
     # across the owner's repositories, and livt, whose collect station approves
