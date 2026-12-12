@@ -20,6 +20,9 @@ jobs:
     # only a run the owner started is allowed to touch the household ledger.
     if: github.triggering_actor == 'boykush'
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write # assume the reader role, see below
     timeout-minutes: 20
     steps:
       - name: Checkout
@@ -28,13 +31,22 @@ jobs:
           persist-credentials: false
 
       - name: Setup mise
-        uses: jdx/mise-action@d5574b52816a478f9d4e6529a3f6ff17a8a36785 # v5.2.8
+        uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
+
+      # The DO token is in Parameter Store, read with a role only this
+      # repository's main can assume (terraform/aws.tf).
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@dc15517bef6b1d2dbba9c6871a971c61ecfbc08e # v6.3.2
+        with:
+          aws-region: ap-northeast-1
+          role-to-assume: arn:aws:iam::509266991346:role/github-actions-secrets-infrastructure-as-code-doctl
+
+      - name: Read the secrets
+        run: mise run secret:export DIGITALOCEAN_ACCESS_TOKEN=digitalocean/cluster
 
       # Outlives the wait below (the Job's activeDeadlineSeconds plus slack),
       # so the logs can still be read after a Job that ran to its deadline.
       - name: Fetch kubeconfig
-        env:
-          DIGITALOCEAN_ACCESS_TOKEN: ${{ secrets.DIGITALOCEAN_ACCESS_TOKEN }}
         run: |
           set -euo pipefail
           doctl kubernetes cluster kubeconfig save boykush-cluster --expiry-seconds 900

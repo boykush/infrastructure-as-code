@@ -76,23 +76,6 @@ resource "cloudflare_zero_trust_access_application" "jaeger" {
   }]
 }
 
-# OpenCost's UI, behind the same gate. It has no login, and what it shows is
-# the cluster's workloads and what they cost. Its MCP server is reached through
-# agentgateway, under the application below.
-resource "cloudflare_zero_trust_access_application" "opencost" {
-  account_id                = local.account_id
-  name                      = "opencost"
-  type                      = "self_hosted"
-  domain                    = "opencost.${var.domain}"
-  destinations              = [{ type = "public", uri = "opencost.${var.domain}" }]
-  allowed_idps              = [cloudflare_zero_trust_access_identity_provider.github.id]
-  auto_redirect_to_identity = true
-  policies = [{
-    id         = cloudflare_zero_trust_access_policy.owner.id
-    precedence = 1
-  }]
-}
-
 # The MCP servers that are not public. Access only issues here: it runs the
 # login and hands the request on with a signed JWT, and agentgateway is what
 # checks it (applications/agentgateway/config.yaml), so a caller inside the
@@ -107,7 +90,6 @@ resource "cloudflare_zero_trust_access_application" "mcp" {
     { type = "public", uri = "finlake-mcp.${var.domain}" },
     { type = "public", uri = "jaeger-mcp.${var.domain}" },
     { type = "public", uri = "catalog-mcp.${var.domain}" },
-    { type = "public", uri = "opencost-mcp.${var.domain}" },
   ]
   allowed_idps              = [cloudflare_zero_trust_access_identity_provider.github.id]
   auto_redirect_to_identity = true
@@ -126,6 +108,7 @@ resource "cloudflare_zero_trust_access_application" "mcp" {
     dynamic_client_registration = {
       enabled                = true
       allow_any_on_localhost = true
+      allow_any_on_loopback  = true
       allowed_uris = [
         "https://claude.ai/api/mcp/auth_callback",
         "https://claude.com/api/mcp/auth_callback",
@@ -140,56 +123,4 @@ resource "cloudflare_zero_trust_access_application" "mcp" {
 moved {
   from = cloudflare_zero_trust_access_application.finlake_mcp
   to   = cloudflare_zero_trust_access_application.mcp
-}
-
-# The one path that answers without a login: the catalog MCP server as it was
-# reached before catalog-mcp.<domain>, left open until no client still uses it.
-# Backstage cannot lift its auth policy for a single plugin, so the narrowing
-# happens here. Bypass skips enforcement; Allow would still send them to GitHub.
-resource "cloudflare_zero_trust_access_policy" "public" {
-  account_id = local.account_id
-  name       = "Public"
-  decision   = "bypass"
-  include    = [{ everyone = {} }]
-}
-
-# Scoped to the named server. Access evaluates the most specific path first, so
-# everything else under backstage.<domain> — including /api/mcp-actions/v1
-# itself, which always serves every action — stays with the application above.
-resource "cloudflare_zero_trust_access_application" "catalog_mcp" {
-  account_id   = local.account_id
-  name         = "backstage-catalog-mcp"
-  type         = "self_hosted"
-  domain       = "backstage.${var.domain}/api/mcp-actions/v1/catalog"
-  destinations = [{ type = "public", uri = "backstage.${var.domain}/api/mcp-actions/v1/catalog" }]
-  policies = [{
-    id         = cloudflare_zero_trust_access_policy.public.id
-    precedence = 1
-  }]
-}
-
-# The principal the bypass leaves missing. Backstage will not run an action for
-# an anonymous caller, so Cloudflare presents this on the same path it lets
-# through — the agents hold nothing. The value is a name tag, not a credential
-# (see applications/backstage/app-config.yaml, where it has to match).
-resource "cloudflare_ruleset" "catalog_mcp_principal" {
-  zone_id = local.zone_id
-  name    = "backstage catalog MCP"
-  kind    = "zone"
-  phase   = "http_request_late_transform"
-
-  rules = [{
-    ref         = "catalog_mcp_principal"
-    description = "Name the caller on the catalog MCP path"
-    expression  = "http.host eq \"backstage.${var.domain}\" and starts_with(http.request.uri.path, \"/api/mcp-actions/v1/catalog\")"
-    action      = "rewrite"
-    action_parameters = {
-      headers = {
-        Authorization = {
-          operation = "set"
-          value     = "Bearer catalog-mcp-public-reader"
-        }
-      }
-    }
-  }]
 }

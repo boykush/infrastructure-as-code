@@ -30,11 +30,13 @@ mise exec -- aws sts get-caller-identity
 
 ## 2. 宣言済みの変数に値を渡す
 
-root module は1つなので、AWS だけ apply するときも宣言済みの変数に値が要る。**実値を入れてもらう**——この手順では使われないが、同じシェルで後から full apply すると Access がその値で書き換わる。
+root module は1つなので、AWS だけ apply するときも宣言済みの変数に値が要る。**実値を入れる**——この手順では使われないが、同じシェルで後から full apply すると Access がその値で書き換わる。値は Parameter Store にあり、1 で通った認証情報で読める。
 
 ```sh
-export TF_VAR_access_owner_email=...
-export TF_VAR_access_github_client_secret=...
+export TF_VAR_access_owner_email="$(mise exec -- aws ssm get-parameter --with-decryption --region ap-northeast-1 \
+  --name /secrets/owner/email --query Parameter.Value --output text)"
+export TF_VAR_access_github_client_secret="$(mise exec -- aws ssm get-parameter --with-decryption --region ap-northeast-1 \
+  --name /secrets/github/access-login --query Parameter.Value --output text)"
 ```
 
 ## 3. role だけを apply する
@@ -61,4 +63,4 @@ mise exec -- aws logout
 ## 確かめる
 
 - 直す変更を載せた PR の `terraform plan` が通ること。merge 後の push で CI が `github-actions-terraform` として full apply する。権限の過不足が出るならそこで、`iam:*` は名指しの ARN に絞ってあるので、resource 指定を受け付けない IAM アクションがあれば `AccessDenied` で分かる。
-- role の ARN は `.github/workflows/terraform.yml` と boykush/workflows の `.github/actions/claude-code-token/action.yml` に直接書いてある。role 名を変えたなら両方を直す。
+- role の ARN は、それを引き受ける workflow や action が account id ごと直接書いている（この repo の外にもある）。role 名や account を変えたら、`gh search code <account id> --owner boykush` で洗って全部直す。

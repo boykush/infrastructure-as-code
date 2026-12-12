@@ -1,7 +1,7 @@
 # This repository's entities in boykush's Backstage catalog, found on main by its
 # GitHub discovery (applications/backstage/app-config.yaml). How an entity is
-# written — which edges to draw, what a tag means — is set in github-management's
-# AGENTS.md and the comments atop its catalog/ files, which still hold the rest.
+# written — which edges to draw, what a tag means — is set in the skill
+# catalog-entity (boykush/backstage-app's plugin catalog-remote-mcp).
 apiVersion: backstage.io/v1alpha1
 kind: Component
 metadata:
@@ -9,25 +9,21 @@ metadata:
   description: >-
     DOKS クラスタを Terraform で、その上のアプリを Argo CD で管理する repo。remote で動かすもの（MCP
     サーバーなど）を載せ、Cloudflare Tunnel で公開する。image は各 repo が build し、ここは manifest だけを持つ。workload
-    の trace は OpenTelemetry Collector が受けて Jaeger へ流す。workflow が repo secret の代わりに使う資格（Claude
-    Code の token・GitHub App の鍵）の置き場と信頼も、ここが AWS に作る——どの repo が使えるかは terraform/variables.tf
-    の claude_code_repositories と github_apps が決める。Image Updater の書き戻しは、github-management が張る ruleset
-    の bypass に頼る
+    の trace は OpenTelemetry Collector が受けて Jaeger へ流す。workflow が repo secret の代わりに使う資格の置き場と信頼も、
+    ここが AWS に作る——どの repo が何を使えるかは terraform/variables.tf と terraform/aws.tf が決める。Image Updater
+    の書き戻しは、github-management が張る ruleset の bypass に頼る
   annotations:
-    # Argo CD and OpenCost keep the part-of their upstream gives them.
-    backstage.io/kubernetes-label-selector: app.kubernetes.io/part-of in (infrastructure-as-code,argocd,opencost)
+    # Argo CD keeps the part-of its upstream gives it.
+    backstage.io/kubernetes-label-selector: app.kubernetes.io/part-of in (infrastructure-as-code,argocd)
   links:
-    - url: https://app.terraform.io/app/boykush/workspaces/infrastructure-as-code
-      title: HCP Terraform workspace
+    - url: https://ap-northeast-1.console.aws.amazon.com/s3/buckets/boykush-terraform-state-509266991346
+      title: Terraform state（AWS console）
       icon: dashboard
     - url: https://argocd.boykush.com
       title: Argo CD
       icon: dashboard
     - url: https://jaeger.boykush.com
       title: Jaeger
-      icon: dashboard
-    - url: https://opencost.boykush.com
-      title: OpenCost
       icon: dashboard
 spec:
   type: repository
@@ -36,12 +32,10 @@ spec:
   system: runtime
   providesApis:
     - jaeger-mcp
-    - opencost-mcp
   consumesApis:
     - adr-mcp
     - catalog-mcp
     - jaeger-mcp
-    - opencost-mcp
   dependsOn:
     - component:adr
     - component:wiki
@@ -51,7 +45,7 @@ spec:
     - resource:doks-cluster
     - resource:cloudflare-tunnel
     - resource:r2
-    - resource:hcp-terraform
+    - resource:terraform-state
     - resource:ghcr
     - resource:image-updater-app
     - resource:repo-reader-app
@@ -96,26 +90,6 @@ spec:
   skills: []
 ---
 apiVersion: backstage.io/v1alpha1
-kind: API
-metadata:
-  name: opencost-mcp
-  description: >-
-    クラスタの workload ごとのコストと node の idle を読む remote MCP サーバー。読み取り専用。jaeger-mcp と同じく
-    Cloudflare Access の内側にあり、通るのは owner だけ。公開エンドポイントは infrastructure-as-code が持つ
-  links:
-    - url: https://github.com/boykush/infrastructure-as-code/blob/main/apm.yml
-      title: 接続先の持ち主（infrastructure-as-code）
-      icon: github
-spec:
-  type: mcp-server
-  lifecycle: experimental
-  owner: user:boykush
-  system: runtime
-  remotes:
-    - type: streamable-http
-      url: https://opencost-mcp.boykush.com/mcp
----
-apiVersion: backstage.io/v1alpha1
 kind: Resource
 metadata:
   name: doks-cluster
@@ -149,6 +123,22 @@ spec:
   owner: user:boykush
   system: runtime
 ---
+apiVersion: backstage.io/v1alpha1
+kind: Resource
+metadata:
+  name: terraform-state
+  description: >-
+    Terraform の state を置く S3 バケット。versioning 付き。作るのも、どの repo の CI が読み書きできるかを決めるのも
+    infrastructure-as-code の mise run tf:state-bucket で、Terraform の管理下には無い
+  links:
+    - url: https://ap-northeast-1.console.aws.amazon.com/s3/buckets/boykush-terraform-state-509266991346
+      title: バケット（AWS console）
+      icon: dashboard
+spec:
+  type: terraform-state
+  owner: user:boykush
+  system: runtime
+---
 # The console links carry var.aws_region (terraform/variables.tf); move them with it.
 apiVersion: backstage.io/v1alpha1
 kind: Resource
@@ -172,15 +162,259 @@ kind: Resource
 metadata:
   name: aws-parameter-store
   description: >-
-    AWS Systems Manager Parameter Store。repo secret と cluster の Secret の代わりに資格情報を置く場所——Claude
-    Code の token（claude_code_repositories の repo が run の OIDC で読む）、cluster の Secret の元（External
-    Secrets Operator が読む）、その operator 自身の access key。パスはどれも terraform/variables.tf
-    にある。Terraform は値を書かないので、入れるのも入れ替えるのも人の作業（skill rotate-credential）
+    AWS Systems Manager Parameter Store。repo secret と cluster の Secret の代わりに資格情報を置く場所。置いてある鍵は
+    下の catalog の一覧（type: ssm-parameter）、パスと読める者は terraform/ が持つ。Terraform は値を書かないので、
+    入れるのも入れ替えるのも人の作業（skill rotate-credential）
   links:
     - url: https://ap-northeast-1.console.aws.amazon.com/systems-manager/parameters?region=ap-northeast-1
       title: Parameter Store（AWS console）
       icon: dashboard
+    - url: https://backstage.boykush.com/catalog?filters%5Bkind%5D=resource&filters%5Btype%5D=ssm-parameter
+      title: 置いてある鍵の一覧（catalog）
+      icon: catalog
 spec:
   type: secret-store
   owner: user:boykush
   system: runtime
+---
+# One Resource per parameter in Parameter Store, filtered by type ssm-parameter.
+# name is <SaaS>-<purpose>-<value>, the heading the list shows, and where the issuer has a
+# name field the key is registered as that name (a pair shares its prefix). Only a
+# key a person handles in a console has TechDocs (parameters/<path>/), and only for that.
+apiVersion: backstage.io/v1alpha1
+kind: Resource
+metadata:
+  name: claude-code-actions-oauth-token
+  description: >-
+    Claude Code Actions の OAuth token。claude_code_repositories の repo の workflow が run の OIDC で読む。有効期間は1年
+  annotations:
+    boykush.github.io/ssm-parameter-path: /claude-code/oauth-token
+    backstage.io/techdocs-ref: dir:./parameters/claude-code/oauth-token
+spec:
+  type: ssm-parameter
+  owner: user:boykush
+  system: runtime
+  dependsOn:
+    - resource:aws-parameter-store
+---
+apiVersion: backstage.io/v1alpha1
+kind: Resource
+metadata:
+  name: github-image-updater-app-id
+  description: >-
+    image-updater-app の App ID（数値）。Secret argocd/image-updater-git-creds に入る
+  annotations:
+    boykush.github.io/ssm-parameter-path: /cluster-secrets/argocd/image-updater-git-creds/githubAppID
+    backstage.io/techdocs-ref: dir:./parameters/cluster-secrets/argocd/image-updater-git-creds/githubAppID
+spec:
+  type: ssm-parameter
+  owner: user:boykush
+  system: runtime
+  dependsOn:
+    - resource:aws-parameter-store
+---
+apiVersion: backstage.io/v1alpha1
+kind: Resource
+metadata:
+  name: github-image-updater-installation-id
+  description: >-
+    image-updater-app の Installation ID。Secret argocd/image-updater-git-creds に入る
+  annotations:
+    boykush.github.io/ssm-parameter-path: /cluster-secrets/argocd/image-updater-git-creds/githubAppInstallationID
+    backstage.io/techdocs-ref: dir:./parameters/cluster-secrets/argocd/image-updater-git-creds/githubAppInstallationID
+spec:
+  type: ssm-parameter
+  owner: user:boykush
+  system: runtime
+  dependsOn:
+    - resource:aws-parameter-store
+---
+apiVersion: backstage.io/v1alpha1
+kind: Resource
+metadata:
+  name: github-image-updater-private-key
+  description: >-
+    image-updater-app の private key。Image Updater が main へ書き戻すときに署名する
+  annotations:
+    boykush.github.io/ssm-parameter-path: /cluster-secrets/argocd/image-updater-git-creds/githubAppPrivateKey
+    backstage.io/techdocs-ref: dir:./parameters/cluster-secrets/argocd/image-updater-git-creds/githubAppPrivateKey
+spec:
+  type: ssm-parameter
+  owner: user:boykush
+  system: runtime
+  dependsOn:
+    - resource:aws-parameter-store
+---
+apiVersion: backstage.io/v1alpha1
+kind: Resource
+metadata:
+  name: github-backstage-catalog-private-key
+  description: >-
+    repo-reader-app の private key。Backstage が各 repo の catalog-info.yaml を読むときに署名する
+  annotations:
+    boykush.github.io/ssm-parameter-path: /cluster-secrets/backstage/backstage-github-app/privateKey
+    backstage.io/techdocs-ref: dir:./parameters/cluster-secrets/backstage/backstage-github-app/privateKey
+spec:
+  type: ssm-parameter
+  owner: user:boykush
+  system: runtime
+  dependsOn:
+    - resource:aws-parameter-store
+---
+apiVersion: backstage.io/v1alpha1
+kind: Resource
+metadata:
+  name: cloudflare-tunnel-token
+  description: >-
+    cloudflared が Cloudflare Tunnel に繋ぐ token。tunnel を作り直したときだけ変わる
+  annotations:
+    boykush.github.io/ssm-parameter-path: /cluster-secrets/cloudflared/cloudflared-tunnel-token/token
+spec:
+  type: ssm-parameter
+  owner: user:boykush
+  system: runtime
+  dependsOn:
+    - resource:aws-parameter-store
+---
+apiVersion: backstage.io/v1alpha1
+kind: Resource
+metadata:
+  name: cloudflare-finlake-r2-access-key-id
+  description: >-
+    finlake の R2 API token の Access Key ID。sync と mcp が読む。SECRET_ACCESS_KEY と対で替わる
+  annotations:
+    boykush.github.io/ssm-parameter-path: /cluster-secrets/finlake/finlake-r2-sync/FINLAKE_S3_ACCESS_KEY_ID
+    backstage.io/techdocs-ref: dir:./parameters/cluster-secrets/finlake/finlake-r2-sync/FINLAKE_S3_ACCESS_KEY_ID
+spec:
+  type: ssm-parameter
+  owner: user:boykush
+  system: runtime
+  dependsOn:
+    - resource:aws-parameter-store
+---
+apiVersion: backstage.io/v1alpha1
+kind: Resource
+metadata:
+  name: cloudflare-finlake-r2-endpoint
+  description: >-
+    finlake が R2 に繋ぐ S3 エンドポイント。秘密ではないが、ここにある理由は applications/finlake/sync-cronjob.yaml
+    のコメント
+  annotations:
+    boykush.github.io/ssm-parameter-path: /cluster-secrets/finlake/finlake-r2-sync/FINLAKE_S3_ENDPOINT
+    backstage.io/techdocs-ref: dir:./parameters/cluster-secrets/finlake/finlake-r2-sync/FINLAKE_S3_ENDPOINT
+spec:
+  type: ssm-parameter
+  owner: user:boykush
+  system: runtime
+  dependsOn:
+    - resource:aws-parameter-store
+---
+apiVersion: backstage.io/v1alpha1
+kind: Resource
+metadata:
+  name: cloudflare-finlake-r2-secret-access-key
+  description: >-
+    finlake の R2 API token の Secret Access Key。ACCESS_KEY_ID と対で替わる
+  annotations:
+    boykush.github.io/ssm-parameter-path: /cluster-secrets/finlake/finlake-r2-sync/FINLAKE_S3_SECRET_ACCESS_KEY
+    backstage.io/techdocs-ref: dir:./parameters/cluster-secrets/finlake/finlake-r2-sync/FINLAKE_S3_SECRET_ACCESS_KEY
+spec:
+  type: ssm-parameter
+  owner: user:boykush
+  system: runtime
+  dependsOn:
+    - resource:aws-parameter-store
+---
+apiVersion: backstage.io/v1alpha1
+kind: Resource
+metadata:
+  name: aws-external-secrets-access-key-id
+  description: >-
+    External Secrets Operator が Parameter Store を読む IAM access key の ID。secret-access-key と対で替わる
+  annotations:
+    boykush.github.io/ssm-parameter-path: /external-secrets/access-key-id
+spec:
+  type: ssm-parameter
+  owner: user:boykush
+  system: runtime
+  dependsOn:
+    - resource:aws-parameter-store
+---
+apiVersion: backstage.io/v1alpha1
+kind: Resource
+metadata:
+  name: aws-external-secrets-secret-access-key
+  description: >-
+    External Secrets Operator の IAM access key の secret。access-key-id と対で替わる
+  annotations:
+    boykush.github.io/ssm-parameter-path: /external-secrets/secret-access-key
+spec:
+  type: ssm-parameter
+  owner: user:boykush
+  system: runtime
+  dependsOn:
+    - resource:aws-parameter-store
+---
+apiVersion: backstage.io/v1alpha1
+kind: Resource
+metadata:
+  name: digitalocean-cluster-personal-access-token
+  description: >-
+    DigitalOcean の Personal access token。この repo の Terraform と doctl の workflow（node pool の停止・再開・状態、finlake sync、External Secrets Credential）がクラスタを扱うのに使う
+  annotations:
+    boykush.github.io/ssm-parameter-path: /secrets/digitalocean/cluster
+    backstage.io/techdocs-ref: dir:./parameters/secrets/digitalocean/cluster
+spec:
+  type: ssm-parameter
+  owner: user:boykush
+  system: runtime
+  dependsOn:
+    - resource:aws-parameter-store
+---
+apiVersion: backstage.io/v1alpha1
+kind: Resource
+metadata:
+  name: cloudflare-edge-api-token
+  description: >-
+    Cloudflare の Account API token。infrastructure-as-code の Terraform が tunnel・Access・DNS・R2 を作るのに使う
+  annotations:
+    boykush.github.io/ssm-parameter-path: /secrets/cloudflare/edge
+    backstage.io/techdocs-ref: dir:./parameters/secrets/cloudflare/edge
+spec:
+  type: ssm-parameter
+  owner: user:boykush
+  system: runtime
+  dependsOn:
+    - resource:aws-parameter-store
+---
+apiVersion: backstage.io/v1alpha1
+kind: Resource
+metadata:
+  name: github-access-login-oauth-client-secret
+  description: >-
+    Cloudflare Access の GitHub ログインに使う OAuth App の Client secret。infrastructure-as-code の Terraform が Access の identity provider に渡す
+  annotations:
+    boykush.github.io/ssm-parameter-path: /secrets/github/access-login
+    backstage.io/techdocs-ref: dir:./parameters/secrets/github/access-login
+spec:
+  type: ssm-parameter
+  owner: user:boykush
+  system: runtime
+  dependsOn:
+    - resource:aws-parameter-store
+---
+apiVersion: backstage.io/v1alpha1
+kind: Resource
+metadata:
+  name: owner-email-address
+  description: >-
+    owner のメールアドレス。資格情報ではないが public repo に置かない。Cloudflare Access が通す相手で、AWS の budget の通知先
+  annotations:
+    boykush.github.io/ssm-parameter-path: /secrets/owner/email
+    backstage.io/techdocs-ref: dir:./parameters/secrets/owner/email
+spec:
+  type: ssm-parameter
+  owner: user:boykush
+  system: runtime
+  dependsOn:
+    - resource:aws-parameter-store

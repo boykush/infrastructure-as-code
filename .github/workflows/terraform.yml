@@ -14,10 +14,11 @@ on:
       - "mise.toml"
       - ".github/workflows/terraform.yml"
 
-# Serialize runs so state operations never overlap (belt and braces alongside
-# the HCP state lock).
+# One queue per ref, so that applies on main run one at a time. GitHub keeps only the
+# newest waiting run of a group: shared with pull requests, a plan would push a merged
+# change's apply out of it. Across refs the state lock does the waiting (-lock-timeout).
 concurrency:
-  group: terraform
+  group: terraform-${{ github.ref }}
   cancel-in-progress: false
 
 permissions:
@@ -80,7 +81,7 @@ jobs:
       # assumed with this run's OIDC token and the session dies with the job.
       # Only this repository's main branch can assume it (terraform/aws.tf).
       - name: Configure AWS credentials
-        uses: aws-actions/configure-aws-credentials@e1253824e5c10ff9df46874f81ed3ec929e19cfd # v6.3.0
+        uses: aws-actions/configure-aws-credentials@dc15517bef6b1d2dbba9c6871a971c61ecfbc08e # v6.3.2
         with:
           aws-region: ap-northeast-1
           role-to-assume: arn:aws:iam::509266991346:role/github-actions-terraform
@@ -89,7 +90,18 @@ jobs:
       # terraform binary (no stdout-capturing wrapper), which is what tfcmt
       # needs to parse plan/apply output.
       - name: Setup mise
-        uses: jdx/mise-action@d5574b52816a478f9d4e6529a3f6ff17a8a36785 # v5.2.8
+        uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
+
+      # The provider tokens and the Access login values sit in Parameter Store, not repository
+      # secrets: the role above may read them (terraform/aws.tf), and
+      # `mise run secret:write` writes them.
+      - name: Read the secrets
+        run: >-
+          mise run secret:export
+          DIGITALOCEAN_ACCESS_TOKEN=digitalocean/cluster
+          CLOUDFLARE_API_TOKEN=cloudflare/edge
+          TF_VAR_access_github_client_secret=github/access-login
+          TF_VAR_access_owner_email=owner/email
 
       # Posts terraform plan/apply results as a PR comment (no github-script).
       - name: Install tfcmt
@@ -105,10 +117,6 @@ jobs:
         run: terraform fmt -check -recursive
 
       - name: Terraform Init
-        env:
-          # Authenticates the `cloud` block against HCP Terraform (replaces
-          # setup-terraform's cli_config_credentials_token).
-          TF_TOKEN_app_terraform_io: ${{ secrets.TF_API_TOKEN }}
         run: terraform init -input=false
 
       - name: Terraform Validate
@@ -117,21 +125,11 @@ jobs:
       - name: Terraform Plan
         if: github.event_name == 'pull_request'
         env:
-          TF_TOKEN_app_terraform_io: ${{ secrets.TF_API_TOKEN }}
-          DIGITALOCEAN_ACCESS_TOKEN: ${{ secrets.DIGITALOCEAN_ACCESS_TOKEN }}
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          TF_VAR_access_owner_email: ${{ secrets.ACCESS_OWNER_EMAIL }}
-          TF_VAR_access_github_client_secret: ${{ secrets.ACCESS_GITHUB_CLIENT_SECRET }}
-        run: tfcmt plan -- terraform plan -input=false -no-color
+        run: tfcmt plan -- terraform plan -input=false -lock-timeout=10m -no-color
 
       - name: Terraform Apply
         if: github.event_name == 'push'
         env:
-          TF_TOKEN_app_terraform_io: ${{ secrets.TF_API_TOKEN }}
-          DIGITALOCEAN_ACCESS_TOKEN: ${{ secrets.DIGITALOCEAN_ACCESS_TOKEN }}
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          TF_VAR_access_owner_email: ${{ secrets.ACCESS_OWNER_EMAIL }}
-          TF_VAR_access_github_client_secret: ${{ secrets.ACCESS_GITHUB_CLIENT_SECRET }}
-        run: tfcmt apply -- terraform apply -input=false -auto-approve -no-color
+        run: tfcmt apply -- terraform apply -input=false -lock-timeout=10m -auto-approve -no-color

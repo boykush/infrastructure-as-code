@@ -7,6 +7,14 @@
     "description": "provider の制約（~> 2.0 など）は緩く、新しい版は制約を書き換えずに満たしてしまう。update-lockfile なら .terraform.lock.hcl の version だけを上げる PR が来る。既定の auto も terraform では update-lockfile に解決されるが、実装依存なので明示しておく（github-management と同じ）。",
     "rangeStrategy": "update-lockfile"
   },
+  "kubernetes": {
+    "description": "この manager は既定でどのファイルも見ない。指定しないと、manifest に直に書いた image の更新も脆弱性の修正も PR にならない。",
+    "managerFilePatterns": ["/^applications/.+\\.yaml$/"]
+  },
+  "argocd": {
+    "description": "kubernetes と同じく既定では何も見ない。Application の targetRevision に書いた Helm chart の版を追わせる。",
+    "managerFilePatterns": ["/^applications/[^/]+\\.yaml$/"]
+  },
   "packageRules": [
     {
       "description": "ghcr.io/boykush の image は、Argo CD Image Updater が kustomization.yaml の digest を main の tag に追従させて書き戻す。Renovate も同じ行を上げると取り合いになるので、こちらは触らない。",

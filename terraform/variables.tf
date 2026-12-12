@@ -79,10 +79,6 @@ variable "tunnel_routes" {
       subdomain = "jaeger"
       service   = "http://jaeger.jaeger.svc.cluster.local:16686"
     },
-    {
-      subdomain = "opencost"
-      service   = "http://opencost.opencost.svc.cluster.local:9090"
-    },
     # Not public: Access is in front of these (access.tf), and agentgateway
     # checks the JWT it adds.
     {
@@ -94,19 +90,11 @@ variable "tunnel_routes" {
       service   = "http://agentgateway.agentgateway.svc.cluster.local:3000"
     },
     {
-      subdomain = "opencost-mcp"
-      service   = "http://agentgateway.agentgateway.svc.cluster.local:3000"
-    },
-    {
       subdomain = "catalog-mcp"
       service   = "http://agentgateway.agentgateway.svc.cluster.local:3000"
     },
-    # The ways in for a workflow, which has no browser to log in with. Access is
-    # not in front of them: agentgateway checks the run's own OIDC token.
-    {
-      subdomain = "jaeger-mcp-ci"
-      service   = "http://agentgateway.agentgateway.svc.cluster.local:3000"
-    },
+    # The way in for a workflow, which has no browser to log in with. Access is
+    # not in front of it: agentgateway checks the run's own OIDC token.
     {
       subdomain = "catalog-mcp-ci"
       service   = "http://agentgateway.agentgateway.svc.cluster.local:3000"
@@ -122,30 +110,29 @@ variable "tunnel_routes" {
 variable "access_owner_email" {
   type        = string
   sensitive   = true
-  description = "The owner's address: the one Cloudflare Access lets through (access.tf), and where the AWS budget alerts go (aws.tf). Kept out of this public repository: CI passes it from the ACCESS_OWNER_EMAIL secret as TF_VAR_access_owner_email."
+  description = "The owner's address: the one Cloudflare Access lets through (access.tf), and where the AWS budget alerts go (aws.tf). Kept out of this public repository: it sits in Parameter Store at /secrets/owner/email, which CI reads into TF_VAR_access_owner_email."
 
-  # An unset Actions secret expands to an empty string rather than failing, which
-  # would plan cleanly into a policy that admits no one.
+  # An empty value would plan cleanly into a policy that admits no one.
   validation {
     condition     = can(regex("^[^@\\s]+@[^@\\s]+$", var.access_owner_email))
-    error_message = "access_owner_email must be an email address; check the ACCESS_OWNER_EMAIL secret."
+    error_message = "access_owner_email must be an email address; check /secrets/owner/email."
   }
 }
 
-# Lands in HCP state, as the provider has no write-only form of it. Unlike what
+# Lands in the state, as the provider has no write-only form of it. Unlike what
 # aws.tf keeps out of state, it opens nothing alone (GitHub hands its codes only
 # to the Access callback), and whoever can read state or CI already holds more:
 # the tunnel token, or an API token that rewrites Access outright.
 variable "access_github_client_secret" {
   type        = string
   sensitive   = true
-  description = "Client secret of the GitHub OAuth App that Access logs in through (access.tf). CI passes it from the ACCESS_GITHUB_CLIENT_SECRET secret as TF_VAR_access_github_client_secret."
+  description = "Client secret of the GitHub OAuth App that Access logs in through (access.tf). It sits in Parameter Store at /secrets/github/access-login, which CI reads into TF_VAR_access_github_client_secret."
 
-  # Empty is what an unset secret expands to, and a pasted line break would pass
-  # for part of the value; either plans cleanly and fails only at login.
+  # An empty value or a pasted line break would plan cleanly and fail only at
+  # login.
   validation {
     condition     = can(regex("^\\S+$", var.access_github_client_secret))
-    error_message = "access_github_client_secret must be one word with no whitespace; check the ACCESS_GITHUB_CLIENT_SECRET secret."
+    error_message = "access_github_client_secret must be one word with no whitespace; check /secrets/github/access-login."
   }
 }
 
@@ -199,6 +186,43 @@ variable "claude_code_repositories" {
   validation {
     condition     = length(var.claude_code_repositories) == length(distinct(var.claude_code_repositories))
     error_message = "Each repository can appear once: a duplicate only lengthens the trust policy."
+  }
+}
+
+variable "secrets_parameter_path" {
+  type        = string
+  description = "Parameter Store path holding secrets, as <path>/<issuer>/<name> (e.g. digitalocean/cluster). The values are written with `mise run secret:write`, never by Terraform."
+  default     = "/secrets"
+
+  validation {
+    condition     = startswith(var.secrets_parameter_path, "/") && !endswith(var.secrets_parameter_path, "/")
+    error_message = "secrets_parameter_path must start with a slash and not end with one: the ARN is built by appending it to :parameter."
+  }
+}
+
+variable "secret_readers" {
+  type = map(object({
+    repository = string
+    # Trust main only. Right for anything that runs on schedule or dispatch; a
+    # reader a pull request needs (a plan) must leave it false.
+    main_only = bool
+    # Names under secrets_parameter_path; none for a role that only needs the state.
+    secrets = list(string)
+  }))
+  description = "Workflows other than this repository's Terraform that read secrets, each through a role of its own named github-actions-secrets-<key>. This repository's Terraform reads with the role it applies with."
+  default = {
+    github-management-terraform = {
+      repository = "github-management"
+      main_only  = false
+      secrets    = []
+    }
+    # Node pool park, resume and status, and finlake sync: doctl on schedule or
+    # dispatch, never on a pull request.
+    infrastructure-as-code-doctl = {
+      repository = "infrastructure-as-code"
+      main_only  = true
+      secrets    = ["digitalocean/cluster"]
+    }
   }
 }
 

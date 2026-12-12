@@ -19,7 +19,7 @@ description: remote MCP サーバーを1つ増やし、tunnel 経由で `<name>-
 4. `applications/agentgateway/config.yaml` に、公開ホスト名からそのサーバーへの route を1つ足す
 5. `terraform/variables.tf` の `tunnel_routes` に `subdomain` を1つ足す（`service` は agentgateway）
 6. 非公開にするなら、route に `jwtAuth` を付け、`terraform/access.tf` の Access application `mcp` の `destinations` と `terraform/cloudflare.tf` の `depends_on` に載せる
-7. [boykush/github-management](https://github.com/boykush/github-management) の catalog に API を足し、出す repo の component から `providesApis` を張る（書き方は `catalog/apis.yaml` の先頭）。repo をまたぐので別の PR になる
+7. サーバーを出す repo の `catalog-info.yaml` に API を足し、その repo の Component から `providesApis` を張る（書き方は skill `catalog-entity` の「MCP サーバーの API」）。この repo でなければ別の PR になる
 
 ## 確かめる
 

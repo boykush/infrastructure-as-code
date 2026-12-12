@@ -39,7 +39,7 @@ mise run app:key-import <name> ~/Downloads/<app>.private-key.pem
     steps:
       - name: Generate GitHub App token
         id: app-token
-        uses: boykush/workflows/.github/actions/github-app-token@<SHA>
+        uses: boykush/workflows/.github/actions/github-app-token@<SHA> # v<version>
         with:
           app: <name>
           permission-contents: write
