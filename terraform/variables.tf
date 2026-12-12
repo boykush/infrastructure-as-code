@@ -203,7 +203,7 @@ variable "claude_code_repositories" {
 
 variable "secrets_parameter_path" {
   type        = string
-  description = "Parameter Store path holding secrets, as <path>/<issuer>/<name> (e.g. hcp-terraform/owners). The values are written with `mise run secret:write`, never by Terraform."
+  description = "Parameter Store path holding secrets, as <path>/<issuer>/<name> (e.g. digitalocean/cluster). The values are written with `mise run secret:write`, never by Terraform."
   default     = "/secrets"
 
   validation {
@@ -218,7 +218,7 @@ variable "secret_readers" {
     # Trust main only. Right for anything that runs on schedule or dispatch; a
     # reader a pull request needs (a plan) must leave it false.
     main_only = bool
-    # Names under secrets_parameter_path.
+    # Names under secrets_parameter_path; none for a role that only needs the state.
     secrets = list(string)
   }))
   description = "Workflows other than this repository's Terraform that read secrets, each through a role of its own named github-actions-secrets-<key>. This repository's Terraform reads with the role it applies with."
@@ -226,7 +226,7 @@ variable "secret_readers" {
     github-management-terraform = {
       repository = "github-management"
       main_only  = false
-      secrets    = ["hcp-terraform/owners"]
+      secrets    = []
     }
     # Node pool park, resume and status, and finlake sync: doctl on schedule or
     # dispatch, never on a pull request.

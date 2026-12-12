@@ -399,22 +399,6 @@ spec:
 apiVersion: backstage.io/v1alpha1
 kind: Resource
 metadata:
-  name: hcp-terraform-owners-team-token
-  description: >-
-    HCP Terraform の owners team の Team token。github-management の Terraform が state に入るのに使う
-  annotations:
-    boykush.github.io/ssm-parameter-path: /secrets/hcp-terraform/owners
-    backstage.io/techdocs-ref: dir:./parameters/secrets/hcp-terraform/owners
-spec:
-  type: ssm-parameter
-  owner: user:boykush
-  system: runtime
-  dependsOn:
-    - resource:aws-parameter-store
----
-apiVersion: backstage.io/v1alpha1
-kind: Resource
-metadata:
   name: cloudflare-edge-api-token
   description: >-
     Cloudflare の Account API token。infrastructure-as-code の Terraform が tunnel・Access・DNS・R2 を作るのに使う

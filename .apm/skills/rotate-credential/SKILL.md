@@ -1,6 +1,6 @@
 ---
 name: rotate-credential
-description: 資格情報を入れる・入れ替える。Claude Code のトークン、CI の token（DO・Cloudflare・HCP）、クラスタの Secret に入る値（tunnel token・R2 token・Image Updater の App）、External Secrets Operator の access key、Access の GitHub ログイン。「トークンの期限が切れる」「漏れたかもしれない」「Secret を入れる」「tunnel を作り直した」「CreateContainerConfigError」ときに使う。
+description: 資格情報を入れる・入れ替える。Claude Code のトークン、CI の token（DO・Cloudflare）、クラスタの Secret に入る値（tunnel token・R2 token・Image Updater の App）、External Secrets Operator の access key、Access の GitHub ログイン。「トークンの期限が切れる」「漏れたかもしれない」「Secret を入れる」「tunnel を作り直した」「CreateContainerConfigError」ときに使う。
 ---
 
 # 資格情報を入れる・入れ替える
@@ -14,7 +14,6 @@ description: 資格情報を入れる・入れ替える。Claude Code のトー�
   | Claude Code のトークン | 鍵ごとの TechDocs（下の「Parameter Store の鍵」） | Parameter Store | — |
   | DO の PAT | 鍵ごとの TechDocs（下の「Parameter Store の鍵」） | Parameter Store（`/secrets/digitalocean/cluster`） | 鍵ごとの TechDocs |
   | Cloudflare の API token | 鍵ごとの TechDocs（下の「Parameter Store の鍵」） | Parameter Store（`/secrets/cloudflare/edge`） | 鍵ごとの TechDocs |
-  | HCP Terraform の API token（github-management だけ） | 鍵ごとの TechDocs（下の「Parameter Store の鍵」） | Parameter Store（`/secrets/hcp-terraform/owners`） | — |
   | finlake の R2 token | 鍵ごとの TechDocs（下の「Parameter Store の鍵」） | Parameter Store | 鍵ごとの TechDocs |
 
 - 期限の無いもの（GitHub App の鍵、Access のログインに使う OAuth App の Client secret、tunnel token、External Secrets Operator の access key）は、漏れたときと元を作り直したときだけ入れ替える。
@@ -46,7 +45,6 @@ parameter は1件ずつ catalog の Resource（type `ssm-parameter`。パスは 
 
 | parameter | 書く | その後 | 確かめる |
 | --- | --- | --- | --- |
-| `/secrets/hcp-terraform/owners` | `mise run secret:write hcp-terraform/owners` | — | 下の「HCP の token が有効か」。github-management の PR の Terraform を re-run し、`terraform init` と plan が通る |
 | `/secrets/digitalocean/cluster` | `mise run secret:write digitalocean/cluster` | — | 下の「DO の token が有効か」。PR の Terraform を re-run して plan が通り、`gh workflow run node-pool-status.yml` が通る。夜間の Park / Resume の次の run も見る——切れていると Resume が落ち、クラスタが朝に戻らない |
 | `/secrets/cloudflare/edge` | `mise run secret:write cloudflare/edge` | — | PR の Terraform を re-run し、plan が `data.cloudflare_zones.this` の 403 で止まらない |
 | `/secrets/github/access-login` | `mise run secret:write github/access-login` | 値が変わっていれば、PR の plan に `cloudflare_zero_trust_access_identity_provider.github` の差分が出る。merge 後の apply で Cloudflare に届いたら、Access の内側（Backstage など）に GitHub でログインできるかを人に確かめてもらい、通ったら古い secret を消してもらう | 次の PR の plan が通る |
@@ -59,14 +57,6 @@ parameter は1件ずつ catalog の Resource（type `ssm-parameter`。パスは 
 | `…/finlake-r2-sync/FINLAKE_S3_ACCESS_KEY_ID`・`FINLAKE_S3_SECRET_ACCESS_KEY`・`FINLAKE_S3_ENDPOINT` | `mise run cluster:secret finlake finlake-r2-sync <key>`（key ごとに） | `refreshInterval` を待って `kubectl -n finlake rollout restart deployment/mcp` | `mcp` が新しい Pod で動き、skill `run-finlake-sync` の sync が通る。通ったら古い token を消してもらう |
 | `/external-secrets/access-key-id`・`secret-access-key` | `mise run external-secrets:key`（古い鍵を消して作り、2 つに書く。値は端末を通らない） | `gh workflow run external-secrets-credential.yml`（cluster を作り直しただけならこれだけ） | workflow が通り、`kubectl get externalsecret -A` がどれも `SecretSynced`。IAM user `external-secrets` の access key が 1 本だけ |
 
-### HCP の token が有効か
-
-値を出さずに HCP へ直接聞く。`format-ok` と `hcp=200` なら有効、`hcp=401` なら HCP 側で消えているか無効。
-
-```sh
-tok=$(mise exec -- aws ssm get-parameter --with-decryption --region ap-northeast-1 --name /secrets/hcp-terraform/owners --query Parameter.Value --output text) && { case "$tok" in *.atlasv1.*) echo format-ok;; *) echo format-ng;; esac; curl -s -o /dev/null -w 'hcp=%{http_code}\n' -H "Authorization: Bearer $tok" https://app.terraform.io/api/v2/organizations/boykush; }; unset tok
-```
-
 ### DO の token が有効か
 
 値を出さずに DO へ直接聞く。`do=200` なら有効、`do=401` なら DO 側で消えているか無効。
@@ -75,15 +65,14 @@ tok=$(mise exec -- aws ssm get-parameter --with-decryption --region ap-northeast
 tok=$(mise exec -- aws ssm get-parameter --with-decryption --region ap-northeast-1 --name /secrets/digitalocean/cluster --query Parameter.Value --output text) && curl -s -o /dev/null -w 'do=%{http_code}\n' -H "Authorization: Bearer $tok" https://api.digitalocean.com/v2/account; unset tok
 ```
 
-- HCP の token が切れると、github-management の Terraform の job が `terraform init` の `Failed to read organization "boykush" at host app.terraform.io` … `unauthorized` で止まる。
 - External Secrets Operator の access key は、AWS に残る唯一の長命な鍵。workflow が届けるまで operator は同期できないが、cluster にある Secret は残るので、止まるのは更新だけ。
 - Image Updater の App は **PAT で代えられない**——main の ruleset（`boykush/github-management` が張る）を bypass できるのは GitHub App だけで、App の id は github-management の ruleset module の bypass actor にも載っている必要がある。App に要る権限は Contents: write、install 先はこの repo だけ。
 - `githubAppID` は **App ID（数値）**。Image Updater は base 10 で parse するので、Client ID（`Iv` で始まる）を入れると `invalid value in field githubAppID` で落ちる。
 - Image Updater と Backstage の App の鍵は KMS に入らない（どちらも cluster の中で自分で JWT に署名する）。**PEM は GitHub にも置かない。**
 
-## CI の token（DO・Cloudflare・HCP）
+## CI の token（DO・Cloudflare）
 
-人間に頼む：鍵ごとの TechDocs に沿って発行し直してもらう。3 本とも Parameter Store にある（上の「Parameter Store の鍵」）。どの workflow が読めるかは `terraform/aws.tf` の `local.terraform_secrets` と `var.secret_readers` が持つ。
+人間に頼む：鍵ごとの TechDocs に沿って発行し直してもらう。どちらも Parameter Store にある（上の「Parameter Store の鍵」）。どの workflow が読めるかは `terraform/aws.tf` の `local.terraform_secrets` と `var.secret_readers` が持つ。
 
 - Cloudflare は、既存の token の期限を Edit で延ばすだけなら値は変わらない。その場合は parameter を触らず、次の plan が通るかで確かめる。
 - 入れた後、PR の `terraform plan` が通ることを確かめる。

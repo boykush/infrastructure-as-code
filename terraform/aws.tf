@@ -527,6 +527,8 @@ resource "aws_budgets_budget" "monthly" {
 
 # The workflows reading secrets that are not this repository's Terraform: one role
 # each, trusted for one repository and reading only the parameters listed for it.
+# A role listed without any is there for the Terraform state alone, which the
+# bucket lets it into (mise run tf:state-bucket).
 # A reader that runs on main alone (schedules, dispatches) is trusted on main
 # alone, so a pull request's code cannot read what it never needs.
 data "aws_iam_policy_document" "secrets_trust" {
@@ -560,7 +562,7 @@ data "aws_iam_policy_document" "secrets_trust" {
 
 # The parameters are not resources, for the same reason as the Claude Code token.
 data "aws_iam_policy_document" "secrets" {
-  for_each = var.secret_readers
+  for_each = { for name, reader in var.secret_readers : name => reader if length(reader.secrets) > 0 }
 
   statement {
     effect    = "Allow"
@@ -577,14 +579,14 @@ resource "aws_iam_role" "secrets" {
   depends_on = [aws_iam_role_policy.terraform]
 
   name               = local.secret_role_names[each.key]
-  description        = "Read ${join(", ", each.value.secrets)} from Parameter Store, for ${each.value.repository}'s CI"
+  description        = length(each.value.secrets) > 0 ? "Read ${join(", ", each.value.secrets)} from Parameter Store, for ${each.value.repository}'s CI" : "Reach the Terraform state, for ${each.value.repository}'s CI"
   assume_role_policy = data.aws_iam_policy_document.secrets_trust[each.key].json
 }
 
 resource "aws_iam_role_policy" "secrets" {
-  for_each = aws_iam_role.secrets
+  for_each = data.aws_iam_policy_document.secrets
 
   name   = "read-secrets"
-  role   = each.value.id
-  policy = data.aws_iam_policy_document.secrets[each.key].json
+  role   = aws_iam_role.secrets[each.key].id
+  policy = each.value.json
 }
