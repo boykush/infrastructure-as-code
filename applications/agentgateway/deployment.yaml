@@ -23,9 +23,9 @@ spec:
           type: RuntimeDefault
       containers:
         - name: agentgateway
-          # Image Updater follows only what an ImageUpdater CR names, so this tag
-          # is bumped by hand, like cloudflared's.
-          image: ghcr.io/agentgateway/agentgateway:v1.6.0
+          # Image Updater follows only what an ImageUpdater CR names, so Renovate
+          # bumps this tag, like cloudflared's.
+          image: ghcr.io/agentgateway/agentgateway:v1.8.1
           args:
             - -f
             - /etc/agentgateway/config.yaml

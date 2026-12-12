@@ -25,7 +25,7 @@ spec:
         - name: otel-collector
           # The core distribution: forwarding OTLP needs nothing from contrib,
           # whose image is three times the size, and this node pulls every image
-          # again each morning. Bumped by hand, like cloudflared's.
+          # again each morning. Renovate bumps it, like cloudflared's.
           image: otel/opentelemetry-collector:0.161.0
           args:
             - --config
