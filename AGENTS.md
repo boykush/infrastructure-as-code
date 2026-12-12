@@ -4,7 +4,7 @@ boykush の個人アプリケーションを載せる Kubernetes 基盤の IaC �
 
 ## レイアウト
 
-- `terraform/` — クラスタ本体（VPC + DOKS cluster + node pool）。root module は1つだけで、環境の分岐も tfvars も無い。`variables.tf` の default がそのまま live の設定。
+- `terraform/` — クラスタ本体と、その外側の Cloudflare（公開経路・Access・R2）と AWS（資格情報）。root module は1つだけで、環境の分岐も tfvars も無い。`variables.tf` の default がそのまま live の設定。
 - `argocd/` — Argo CD 本体 + Image Updater。kustomize の remote base を tag で固定している。
 - `applications/` — アプリごとに `<name>.yaml`（Argo CD の Application）と `<name>/`（その manifest）を並べる。イメージのビルドは各アプリの repo が行い、ここにはその成果物を指す manifest だけが載る。
 
@@ -56,7 +56,7 @@ boykush の個人アプリケーションを載せる Kubernetes 基盤の IaC �
 - **公開ホスト名は `<name>-mcp.<ドメイン>`**。エンドポイントのパスはどのサーバーも `/mcp` 固定なので、サーバーを区別できるのはホスト名だけ。総称の `mcp.<ドメイン>` を1つ目に取らせると2つ目で詰まる。2階層（`<name>.mcp.<ドメイン>`）は Cloudflare の Universal SSL が覆わない。
 - **tunnel の先は agentgateway で、サーバーではない**。agentgateway は後ろへ送るとき Host をクラスタ内の Service 名にするので、Host を検証するサーバー（scraps）はその名前も許可しておく——無いと 403 になる。
 - **agentgateway の 1 route には 1 サーバー**。複数を束ねると tool 名にサーバー名が前置され、クライアントから見える tool 名が変わる。
-- **この値は public repo の manifest に載る**。ドメインを git の外に置く方針より、回避策を消して契約を1箇所に書く方を取った結果。
+- **公開ホスト名は public repo の manifest に載る**。ドメインを git の外に置く方針より、回避策を消して契約を1箇所に書く方を取った結果。
 
 ## External Secrets（`applications/external-secrets/`）
 
