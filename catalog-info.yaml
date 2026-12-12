@@ -13,8 +13,8 @@ metadata:
     ここが AWS に作る——どの repo が何を使えるかは terraform/variables.tf と terraform/aws.tf が決める。Image Updater
     の書き戻しは、github-management が張る ruleset の bypass に頼る
   annotations:
-    # Argo CD and OpenCost keep the part-of their upstream gives them.
-    backstage.io/kubernetes-label-selector: app.kubernetes.io/part-of in (infrastructure-as-code,argocd,opencost)
+    # Argo CD keeps the part-of its upstream gives it.
+    backstage.io/kubernetes-label-selector: app.kubernetes.io/part-of in (infrastructure-as-code,argocd)
   links:
     - url: https://ap-northeast-1.console.aws.amazon.com/s3/buckets/boykush-terraform-state-509266991346
       title: Terraform state（AWS console）
@@ -25,9 +25,6 @@ metadata:
     - url: https://jaeger.boykush.com
       title: Jaeger
       icon: dashboard
-    - url: https://opencost.boykush.com
-      title: OpenCost
-      icon: dashboard
 spec:
   type: repository
   lifecycle: production
@@ -35,12 +32,10 @@ spec:
   system: runtime
   providesApis:
     - jaeger-mcp
-    - opencost-mcp
   consumesApis:
     - adr-mcp
     - catalog-mcp
     - jaeger-mcp
-    - opencost-mcp
   dependsOn:
     - component:adr
     - component:wiki
@@ -93,26 +88,6 @@ spec:
   owner: user:boykush
   system: runtime
   skills: []
----
-apiVersion: backstage.io/v1alpha1
-kind: API
-metadata:
-  name: opencost-mcp
-  description: >-
-    クラスタの workload ごとのコストと node の idle を読む remote MCP サーバー。読み取り専用。jaeger-mcp と同じく
-    Cloudflare Access の内側にあり、通るのは owner だけ。公開エンドポイントは infrastructure-as-code が持つ
-  links:
-    - url: https://github.com/boykush/infrastructure-as-code/blob/main/apm.yml
-      title: 接続先の持ち主（infrastructure-as-code）
-      icon: github
-spec:
-  type: mcp-server
-  lifecycle: experimental
-  owner: user:boykush
-  system: runtime
-  remotes:
-    - type: streamable-http
-      url: https://opencost-mcp.boykush.com/mcp
 ---
 apiVersion: backstage.io/v1alpha1
 kind: Resource
