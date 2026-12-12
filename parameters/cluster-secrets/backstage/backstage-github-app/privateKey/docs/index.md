@@ -1,7 +1,7 @@
 # /cluster-secrets/backstage/backstage-github-app/privateKey
 
 Backstage が各 repo の `catalog-info.yaml` を読む GitHub App
-（[repo-reader-app](https://backstage.boykush.com/catalog/default/resource/repo-reader-app)）の private key（PEM）。
+（[boykush-repo-reader](https://backstage.boykush.com/catalog/default/resource/boykush-repo-reader)）の private key（PEM）。
 期限は無く、漏れたかもしれないとき・App を作り直したときに入れ替える。
 
 ## 新しい鍵を作る

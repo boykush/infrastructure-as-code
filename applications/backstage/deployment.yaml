@@ -97,7 +97,7 @@ spec:
             # on at startup, and none of them is here.
             - name: OTEL_NODE_RESOURCE_DETECTORS
               value: env,host,os
-            # The repo-reader App's key (externalsecret.yaml), read by app-config.yaml.
+            # The boykush-repo-reader App's key (externalsecret.yaml), read by app-config.yaml.
             - name: GITHUB_APP_PRIVATE_KEY
               valueFrom:
                 secretKeyRef:

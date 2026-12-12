@@ -1,6 +1,6 @@
 # /cluster-secrets/argocd/image-updater-git-creds/githubAppInstallationID
 
-Argo CD Image Updater の GitHub App（[image-updater-app](https://backstage.boykush.com/catalog/default/resource/image-updater-app)）の
+Argo CD Image Updater の GitHub App（[boykush-image-updater](https://backstage.boykush.com/catalog/default/resource/boykush-image-updater)）の
 Installation ID。App を作り直したときだけ変わる。
 
 ## 値を見る

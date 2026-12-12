@@ -167,26 +167,66 @@ resource "aws_kms_external_key" "github_app" {
   }
 }
 
-# Renamed from terraform-ci. Without this the key would be replaced, and its
-# material can be imported only once.
+# Renamed to what GitHub calls them. Without these the keys would be replaced, and
+# their material can be imported only once.
 moved {
-  from = aws_kms_external_key.github_app["terraform-ci"]
-  to   = aws_kms_external_key.github_app["boykush-github-management"]
+  from = aws_kms_external_key.github_app["renovate"]
+  to   = aws_kms_external_key.github_app["boykush-renovate-app"]
 }
 
 moved {
-  from = aws_kms_alias.github_management
-  to   = aws_kms_alias.github_app["boykush-github-management"]
+  from = aws_kms_alias.renamed_github_app["renovate"]
+  to   = aws_kms_alias.github_app["boykush-renovate-app"]
 }
 
 moved {
-  from = aws_iam_role.github_management
-  to   = aws_iam_role.github_app["boykush-github-management"]
+  from = aws_iam_role.renamed_github_app["renovate"]
+  to   = aws_iam_role.github_app["boykush-renovate-app"]
 }
 
 moved {
-  from = aws_iam_role_policy.github_management
-  to   = aws_iam_role_policy.github_app["boykush-github-management"]
+  from = aws_iam_role_policy.renamed_github_app["renovate"]
+  to   = aws_iam_role_policy.github_app["boykush-renovate-app"]
+}
+
+moved {
+  from = aws_kms_external_key.github_app["pr-approver"]
+  to   = aws_kms_external_key.github_app["boykush-pr-approver"]
+}
+
+moved {
+  from = aws_kms_alias.renamed_github_app["pr-approver"]
+  to   = aws_kms_alias.github_app["boykush-pr-approver"]
+}
+
+moved {
+  from = aws_iam_role.renamed_github_app["pr-approver"]
+  to   = aws_iam_role.github_app["boykush-pr-approver"]
+}
+
+moved {
+  from = aws_iam_role_policy.renamed_github_app["pr-approver"]
+  to   = aws_iam_role_policy.github_app["boykush-pr-approver"]
+}
+
+moved {
+  from = aws_kms_external_key.github_app["repo-writer"]
+  to   = aws_kms_external_key.github_app["boykush-repo-writer"]
+}
+
+moved {
+  from = aws_kms_alias.renamed_github_app["repo-writer"]
+  to   = aws_kms_alias.github_app["boykush-repo-writer"]
+}
+
+moved {
+  from = aws_iam_role.renamed_github_app["repo-writer"]
+  to   = aws_iam_role.github_app["boykush-repo-writer"]
+}
+
+moved {
+  from = aws_iam_role_policy.renamed_github_app["repo-writer"]
+  to   = aws_iam_role_policy.github_app["boykush-repo-writer"]
 }
 
 # Workflows name the key through its alias, so replacing the material — a new
@@ -444,7 +484,7 @@ data "aws_iam_policy_document" "terraform" {
       "arn:aws:iam::${local.aws_account_id}:role/${local.external_secrets_role_name}",
       "arn:aws:iam::${local.aws_account_id}:user/${local.external_secrets_user_name}",
       ], [
-      for name in concat(values(local.github_app_role_names), values(local.renamed_github_app_role_names), values(local.secret_role_names)) :
+      for name in concat(values(local.github_app_role_names), values(local.secret_role_names)) :
       "arn:aws:iam::${local.aws_account_id}:role/${name}"
     ])
   }

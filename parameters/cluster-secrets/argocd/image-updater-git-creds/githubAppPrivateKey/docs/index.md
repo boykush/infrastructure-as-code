@@ -1,7 +1,7 @@
 # /cluster-secrets/argocd/image-updater-git-creds/githubAppPrivateKey
 
 Argo CD Image Updater が main へ digest を書き戻すときに使う GitHub App
-（[image-updater-app](https://backstage.boykush.com/catalog/default/resource/image-updater-app)）の private key（PEM）。
+（[boykush-image-updater](https://backstage.boykush.com/catalog/default/resource/boykush-image-updater)）の private key（PEM）。
 期限は無く、漏れたかもしれないとき・App を作り直したときに入れ替える。
 
 ## 新しい鍵を作る

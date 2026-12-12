@@ -8,7 +8,7 @@ description: GitHub App の private key を AWS KMS に入れ、指定した rep
 ## 前提
 
 - なぜ KMS に入れるかは `terraform/aws.tf` のコメント、どの App があるかは `terraform/variables.tf` の `github_apps` にある。費用は key 1本 $1/月。鍵を Terraform に通さない・role を App ごとに分ける・CI に足さない権限は AGENTS.md の「AWS の認証情報」節にある。
-- `image-updater` の App は対象外（鍵がクラスタに要るので KMS に入れられない）。`mise run cluster:secret` で Parameter Store に入れる。
+- `boykush-image-updater` の App は対象外（鍵がクラスタに要るので KMS に入れられない）。`mise run cluster:secret` で Parameter Store に入れる。
 
 ## App を1つ入れる
 
@@ -26,7 +26,7 @@ mise run app:key-import <name> ~/Downloads/<app>.private-key.pem
 
 `KeyState: Enabled` が返れば入っている。**ここで手元の PEM を消す**——これ以降どこからも読み出せない値で、残しておくと KMS に入れた意味が減る。
 
-**手元に PEM が無ければ App の設定で作り直す。** repo secret に入れた鍵は読み出せないので、既に secret に置いてある App を移すときは必ずこうなる。App は private key を複数持てるので、**新しい鍵を生成 → KMS に入れる → workflow を差し替える → 古い鍵を App から revoke** の順なら、途中で動かない時間ができない。同じことが `image-updater` の鍵（`mise run cluster:secret`）にも当てはまる。
+**手元に PEM が無ければ App の設定で作り直す。** repo secret に入れた鍵は読み出せないので、既に secret に置いてある App を移すときは必ずこうなる。App は private key を複数持てるので、**新しい鍵を生成 → KMS に入れる → workflow を差し替える → 古い鍵を App から revoke** の順なら、途中で動かない時間ができない。同じことが `boykush-image-updater` の鍵（`mise run cluster:secret`）にも当てはまる。
 
 **4. App の id を台帳に足す。** github-management の `catalog/github-apps.yaml` に同じ名前の Resource を書き、annotation に App ID か Client ID を入れる。同じ値を boykush/workflows の `github-app-token` の表にも足す——workflow が渡すのは App 名だけなので、名前から id を引けないとトークンは出ない。
 
