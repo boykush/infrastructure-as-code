@@ -18,7 +18,8 @@ boykush の個人アプリケーションを載せる Kubernetes 基盤の IaC �
 
 ## Backend / 認証
 
-- **workspace を作り直したら Execution Mode を Local に戻す**。新規作成時の default は remote で、そのままだと HCP 側で実行され、DO token が無い環境で plan が落ちる。
+- **state のバケットを Terraform の resource にしない**。作るのも、どの role が読み書きできるかを決めるのも `mise run tf:state-bucket`（バケットポリシー）。role の policy に置くと、その policy を壊した apply が state への入口ごと失う。
+- **state には資格情報が入っている**（tunnel token・クラスタの kubeconfig・Access の client secret）。手元に落とさず、バケットを読める role を増やさない。
 - provider の認証は `DIGITALOCEAN_ACCESS_TOKEN`。provider が優先して読むのは `DIGITALOCEAN_TOKEN` だが、doctl が読むのは `DIGITALOCEAN_ACCESS_TOKEN` だけなので、1変数で両方賄えるこちらに寄せている。
 - **`mise.toml` の `[env]` に手元専用の値を置けない**。shim が実行時に `[env]` を適用するので CI にも届く（`mise-action` の `env: false` でも回り込む）。`add_shims_to_path: false` で shim を外すと今度は tool が PATH から消えて `exit 127`——`export_path` だけでは raw のバイナリは載らない。
 - **信頼を壊す変更はローカル apply でしか直せない**。role を作るのは Terraform 自身で、CI はその role で動くため。直すときは `-target` で role に絞る（skill `recover-ci-role`）。root module が1つなので、素の apply は state 全体を refresh し、DO と Cloudflare の認証情報まで要求する。
@@ -60,7 +61,7 @@ boykush の個人アプリケーションを載せる Kubernetes 基盤の IaC �
 ## External Secrets（`applications/external-secrets/`）
 
 - **`argocd/` に `ExternalSecret` を置かない**。bootstrap の `kubectl apply -k argocd` は operator より先に走るので、CRD が無くて落ちる。namespace `argocd` 向けのものは `applications/external-secrets/` に置く。
-- **access key を Terraform の resource にしない**。`aws_iam_access_key` は secret を HCP の state に載せる。作るのは `mise run external-secrets:key` で、Terraform が持つのは user と権限だけ。
+- **access key を Terraform の resource にしない**。`aws_iam_access_key` は secret を state に載せる。作るのは `mise run external-secrets:key` で、Terraform が持つのは user と権限だけ。
 - **operator の鍵の parameter を `cluster_secrets_parameter_path` の下に置かない**。鍵が自分自身を読めるようになり、cluster の中から鍵を取り出せる経路が1つ増える。
 
 ## Cloudflare Tunnel（`applications/cloudflared/`）
@@ -85,12 +86,12 @@ boykush の個人アプリケーションを載せる Kubernetes 基盤の IaC �
 
 - **AWS に置くのは、organization secret が無いから**。`boykush` は User アカウントなので、repo secret だと同じ資格情報を repo の数だけ置いて入れ替えることになる。各 repo の workflow は run の OIDC で読み、GitHub に長命な秘密は残らない。ただし run 中は runner に値が載るので、run 中に漏れるリスクは repo secret と変わらない。
 - **資格情報は `/secrets/<発行元>/<名前>` に置く**。名前は読む側ではなく資格情報（権限の束）で付ける。CI も手元も同じ parameter を読むので、パスに `ci` のような読む側の名前を入れない。誰が読めるかは `local.terraform_secrets` と `var.secret_readers` の role が持ち、workflow は `mise run secret:export` で読む。
-- **トークンは Terraform の resource にしない**。`aws_ssm_parameter` は refresh で値を読み戻すので、resource にすると HCP の state に平文が載る。Terraform が持つのは OIDC provider・role・権限だけで、parameter への書き込みは `mise run claude:token` が担う。`terraform plan` には parameter が存在するかどうかも出ない——空なら composite action が実行時に落ちる。
+- **トークンは Terraform の resource にしない**。`aws_ssm_parameter` は refresh で値を読み戻すので、resource にすると state に平文が載る。Terraform が持つのは OIDC provider・role・権限だけで、parameter への書き込みは `mise run claude:token` が担う。`terraform plan` には parameter が存在するかどうかも出ない——空なら composite action が実行時に落ちる。
 - **トークンに改行を混ぜない**。`::add-mask::` は行単位に効くので、改行が残ると**2行目が public repo のログに出る**——一度踏んだ。`mise run claude:token` が空白を落とすのはこのため。
 - **repo を足す操作は `claude_code_repositories` に1行**。trust policy の `sub` がそこから組まれる（`repo:<owner>/<repo>:*`）。`repo:<owner>/*` に広げてはいけない——以後その owner が作る repo すべてがトークンを読めるようになる。
 - **`sub` クレームは repo の作成時期で形式が違う**。2026-07-15 以降に作られた repo は ID 入り（`repo:<owner>@<owner_id>/<repo>@<repo_id>:...`）、それ以前は名前だけで opt-in 待ち。`local.claude_code_subjects` / `local.this_repository_subjects` / `local.github_app_subjects` が両形式を並べているのはこのため。**片方に削ってはいけない**——`claude_code_repositories` には両形式の repo が実際に混在している。
 - **`local.account_id` は使えない**。`cloudflare.tf` が同名の local を持っている（Cloudflare の account id）。AWS 側は `local.aws_account_id`。この repo 自身の `sub` は `local.this_repository_subjects`——terraform の role と External Secrets Credential の role が共有する。
-- **GitHub App の private key も Terraform には通さない**。`key_material_base64` を渡すと HCP の state に載るので、Terraform が作るのは material の無い空の key（origin EXTERNAL、`PendingImport`）と role だけ。中身は `mise run app:key-import` が CLI で入れる。**material は key ごとに1度きり**なので、鍵を替えるなら `-replace` で key を作り直す（alias が向き先を吸収するので repo 側は無変更）。
+- **GitHub App の private key も Terraform には通さない**。`key_material_base64` を渡すと state に載るので、Terraform が作るのは material の無い空の key（origin EXTERNAL、`PendingImport`）と role だけ。中身は `mise run app:key-import` が CLI で入れる。**material は key ごとに1度きり**なので、鍵を替えるなら `-replace` で key を作り直す（alias が向き先を吸収するので repo 側は無変更）。
 - **role は App ごとに分ける**。`kms:Sign` を1つの role にまとめると、renovate-runner の run が全 repo を管理する App として署名できてしまう。App と repo の対応は `var.github_apps` だけが持つ。
 - **CI に `kms:Sign` / `kms:ImportKeyMaterial` / `kms:PutKeyPolicy` を足さない**。`github-actions-terraform` は key を作れるが使えない、というのがこの構成の要で、どれか1つ足すと成立しなくなる。
 - **CI の policy は、これから作る role を文字列で名指しする**。resource の ARN を読むと policy が role の後ろに並び、作る権限が作った後に来る。role 名を `local.github_app_role_names` に置いて policy と resource の両方がそれを使い、`depends_on = [aws_iam_role_policy.terraform]` で更新を先に走らせている——**これがあるからローカル apply が要らない**。KMS の key は ARN を先に書けないので `key/*` と `alias/*` で絞る。

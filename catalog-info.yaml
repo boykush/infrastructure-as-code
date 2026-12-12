@@ -16,8 +16,8 @@ metadata:
     # Argo CD and OpenCost keep the part-of their upstream gives them.
     backstage.io/kubernetes-label-selector: app.kubernetes.io/part-of in (infrastructure-as-code,argocd,opencost)
   links:
-    - url: https://app.terraform.io/app/boykush/workspaces/infrastructure-as-code
-      title: HCP Terraform workspace
+    - url: https://ap-northeast-1.console.aws.amazon.com/s3/buckets/boykush-terraform-state-509266991346
+      title: Terraform state（AWS console）
       icon: dashboard
     - url: https://argocd.boykush.com
       title: Argo CD
@@ -50,7 +50,7 @@ spec:
     - resource:doks-cluster
     - resource:cloudflare-tunnel
     - resource:r2
-    - resource:hcp-terraform
+    - resource:terraform-state
     - resource:ghcr
     - resource:image-updater-app
     - resource:repo-reader-app
@@ -145,6 +145,22 @@ metadata:
     が作る。cluster の sync CronJob と MCP サーバーが同じ token で読み書きする
 spec:
   type: object-storage
+  owner: user:boykush
+  system: runtime
+---
+apiVersion: backstage.io/v1alpha1
+kind: Resource
+metadata:
+  name: terraform-state
+  description: >-
+    Terraform の state を置く S3 バケット。versioning 付き。作るのも、どの repo の CI が読み書きできるかを決めるのも
+    infrastructure-as-code の mise run tf:state-bucket で、Terraform の管理下には無い
+  links:
+    - url: https://ap-northeast-1.console.aws.amazon.com/s3/buckets/boykush-terraform-state-509266991346
+      title: バケット（AWS console）
+      icon: dashboard
+spec:
+  type: terraform-state
   owner: user:boykush
   system: runtime
 ---
@@ -385,7 +401,7 @@ kind: Resource
 metadata:
   name: hcp-terraform-owners-team-token
   description: >-
-    HCP Terraform の owners team の Team token。infrastructure-as-code と github-management の Terraform が state に入るのに使う
+    HCP Terraform の owners team の Team token。github-management の Terraform が state に入るのに使う
   annotations:
     boykush.github.io/ssm-parameter-path: /secrets/hcp-terraform/owners
     backstage.io/techdocs-ref: dir:./parameters/secrets/hcp-terraform/owners

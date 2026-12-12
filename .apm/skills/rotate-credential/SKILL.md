@@ -14,7 +14,7 @@ description: 資格情報を入れる・入れ替える。Claude Code のトー�
   | Claude Code のトークン | 鍵ごとの TechDocs（下の「Parameter Store の鍵」） | Parameter Store | — |
   | DO の PAT | 鍵ごとの TechDocs（下の「Parameter Store の鍵」） | Parameter Store（`/secrets/digitalocean/cluster`） | 鍵ごとの TechDocs |
   | Cloudflare の API token | 鍵ごとの TechDocs（下の「Parameter Store の鍵」） | Parameter Store（`/secrets/cloudflare/edge`） | 鍵ごとの TechDocs |
-  | HCP Terraform の API token（全 repo 共通） | 鍵ごとの TechDocs（下の「Parameter Store の鍵」） | Parameter Store（`/secrets/hcp-terraform/owners`） | — |
+  | HCP Terraform の API token（github-management だけ） | 鍵ごとの TechDocs（下の「Parameter Store の鍵」） | Parameter Store（`/secrets/hcp-terraform/owners`） | — |
   | finlake の R2 token | 鍵ごとの TechDocs（下の「Parameter Store の鍵」） | Parameter Store | 鍵ごとの TechDocs |
 
 - 期限の無いもの（GitHub App の鍵、Access のログインに使う OAuth App の Client secret、tunnel token、External Secrets Operator の access key）は、漏れたときと元を作り直したときだけ入れ替える。
@@ -46,7 +46,7 @@ parameter は1件ずつ catalog の Resource（type `ssm-parameter`。パスは 
 
 | parameter | 書く | その後 | 確かめる |
 | --- | --- | --- | --- |
-| `/secrets/hcp-terraform/owners` | `mise run secret:write hcp-terraform/owners` | — | 下の「HCP の token が有効か」。両 repo の PR の Terraform を re-run し、`terraform init` と plan が通る |
+| `/secrets/hcp-terraform/owners` | `mise run secret:write hcp-terraform/owners` | — | 下の「HCP の token が有効か」。github-management の PR の Terraform を re-run し、`terraform init` と plan が通る |
 | `/secrets/digitalocean/cluster` | `mise run secret:write digitalocean/cluster` | — | 下の「DO の token が有効か」。PR の Terraform を re-run して plan が通り、`gh workflow run node-pool-status.yml` が通る。夜間の Park / Resume の次の run も見る——切れていると Resume が落ち、クラスタが朝に戻らない |
 | `/secrets/cloudflare/edge` | `mise run secret:write cloudflare/edge` | — | PR の Terraform を re-run し、plan が `data.cloudflare_zones.this` の 403 で止まらない |
 | `/secrets/github/access-login` | `mise run secret:write github/access-login` | 値が変わっていれば、PR の plan に `cloudflare_zero_trust_access_identity_provider.github` の差分が出る。merge 後の apply で Cloudflare に届いたら、Access の内側（Backstage など）に GitHub でログインできるかを人に確かめてもらい、通ったら古い secret を消してもらう | 次の PR の plan が通る |
@@ -55,7 +55,7 @@ parameter は1件ずつ catalog の Resource（type `ssm-parameter`。パスは 
 | `…/image-updater-git-creds/githubAppID`・`githubAppInstallationID` | `echo <値> \| mise run cluster:secret argocd image-updater-git-creds <key>` | — | 鍵と同じ |
 | `…/image-updater-git-creds/githubAppPrivateKey` | `mise run cluster:secret argocd image-updater-git-creds githubAppPrivateKey < <pem>` | 手元の PEM を消してもらう | image を更新した後、`argocd-image-updater` 名義の commit が main に積まれる。`kubectl -n argocd logs deployment/argocd-image-updater-controller --since=1h \| grep -i creds` に `could not get creds for repo` が出ない |
 | `…/backstage-github-app/privateKey` | `mise run cluster:secret backstage backstage-github-app privateKey < <pem>` | `kubectl -n backstage rollout restart deployment/backstage`、手元の PEM を消してもらう | repo の `catalog-info.yaml` の変更が数分で catalog に出る。鍵が古いと Discovery が 401 |
-| `…/cloudflared-tunnel-token/token` | `mise exec -- terraform -chdir=terraform output -raw tunnel_token \| mise run cluster:secret cloudflared cloudflared-tunnel-token token`（`tf:login` 済みで） | `kubectl -n cloudflared rollout restart deployment/cloudflared` | 公開しているホスト名が開く。tunnel を作り直したときだけ変わる |
+| `…/cloudflared-tunnel-token/token` | `mise exec -- terraform -chdir=terraform output -raw tunnel_token \| mise run cluster:secret cloudflared cloudflared-tunnel-token token`（`aws login` と `terraform init` 済みで） | `kubectl -n cloudflared rollout restart deployment/cloudflared` | 公開しているホスト名が開く。tunnel を作り直したときだけ変わる |
 | `…/finlake-r2-sync/FINLAKE_S3_ACCESS_KEY_ID`・`FINLAKE_S3_SECRET_ACCESS_KEY`・`FINLAKE_S3_ENDPOINT` | `mise run cluster:secret finlake finlake-r2-sync <key>`（key ごとに） | `refreshInterval` を待って `kubectl -n finlake rollout restart deployment/mcp` | `mcp` が新しい Pod で動き、skill `run-finlake-sync` の sync が通る。通ったら古い token を消してもらう |
 | `/external-secrets/access-key-id`・`secret-access-key` | `mise run external-secrets:key`（古い鍵を消して作り、2 つに書く。値は端末を通らない） | `gh workflow run external-secrets-credential.yml`（cluster を作り直しただけならこれだけ） | workflow が通り、`kubectl get externalsecret -A` がどれも `SecretSynced`。IAM user `external-secrets` の access key が 1 本だけ |
 
@@ -75,7 +75,7 @@ tok=$(mise exec -- aws ssm get-parameter --with-decryption --region ap-northeast
 tok=$(mise exec -- aws ssm get-parameter --with-decryption --region ap-northeast-1 --name /secrets/digitalocean/cluster --query Parameter.Value --output text) && curl -s -o /dev/null -w 'do=%{http_code}\n' -H "Authorization: Bearer $tok" https://api.digitalocean.com/v2/account; unset tok
 ```
 
-- HCP の token が切れると、両 repo の Terraform の job が `terraform init` の `Failed to read organization "boykush" at host app.terraform.io` … `unauthorized` で止まる。
+- HCP の token が切れると、github-management の Terraform の job が `terraform init` の `Failed to read organization "boykush" at host app.terraform.io` … `unauthorized` で止まる。
 - External Secrets Operator の access key は、AWS に残る唯一の長命な鍵。workflow が届けるまで operator は同期できないが、cluster にある Secret は残るので、止まるのは更新だけ。
 - Image Updater の App は **PAT で代えられない**——main の ruleset（`boykush/github-management` が張る）を bypass できるのは GitHub App だけで、App の id は github-management の ruleset module の bypass actor にも載っている必要がある。App に要る権限は Contents: write、install 先はこの repo だけ。
 - `githubAppID` は **App ID（数値）**。Image Updater は base 10 で parse するので、Client ID（`Iv` で始まる）を入れると `invalid value in field githubAppID` で落ちる。

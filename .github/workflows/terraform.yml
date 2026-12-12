@@ -15,7 +15,7 @@ on:
       - ".github/workflows/terraform.yml"
 
 # Serialize runs so state operations never overlap (belt and braces alongside
-# the HCP state lock).
+# the state lock).
 concurrency:
   group: terraform
   cancel-in-progress: false
@@ -91,14 +91,12 @@ jobs:
       - name: Setup mise
         uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
 
-      # The HCP token the `cloud` block authenticates with, the provider tokens
-      # and the Access login values sit in Parameter Store, not repository
+      # The provider tokens and the Access login values sit in Parameter Store, not repository
       # secrets: the role above may read them (terraform/aws.tf), and
       # `mise run secret:write` writes them.
       - name: Read the secrets
         run: >-
           mise run secret:export
-          TF_TOKEN_app_terraform_io=hcp-terraform/owners
           DIGITALOCEAN_ACCESS_TOKEN=digitalocean/cluster
           CLOUDFLARE_API_TOKEN=cloudflare/edge
           TF_VAR_access_github_client_secret=github/access-login

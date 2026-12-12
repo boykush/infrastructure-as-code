@@ -1,17 +1,16 @@
 terraform {
-  required_version = ">= 1.6"
+  # use_lockfile below needs 1.11.
+  required_version = ">= 1.11"
 
-  # State is stored in HCP Terraform (app.terraform.io), as in github-management.
-  #
-  # IMPORTANT: set this workspace's Execution Mode to "Local" in the HCP UI, so
-  # terraform runs where DIGITALOCEAN_TOKEN exists (workstation / GitHub Actions)
-  # and HCP is used only for remote state storage + locking.
-  cloud {
-    organization = "boykush"
-
-    workspaces {
-      name = "infrastructure-as-code"
-    }
+  # The bucket, its versioning and who may read it belong to
+  # `mise run tf:state-bucket`, not to this configuration: a role this state
+  # describes could otherwise lock itself out of the state that repairs it.
+  backend "s3" {
+    bucket       = "boykush-terraform-state-509266991346"
+    key          = "infrastructure-as-code/terraform.tfstate"
+    region       = "ap-northeast-1"
+    encrypt      = true
+    use_lockfile = true
   }
 
   required_providers {

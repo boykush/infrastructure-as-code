@@ -19,10 +19,7 @@ locals {
   secret_arn = "arn:aws:ssm:${var.aws_region}:${local.aws_account_id}:parameter${var.secrets_parameter_path}"
 
   # What this repository's Terraform runs with, read by the role it applies with.
-  # One HCP token serves every repository: each is an owners team token, so a
-  # token per repository would be the same permissions under two names.
   terraform_secrets = [
-    "hcp-terraform/owners",
     "digitalocean/cluster",
     "cloudflare/edge",
     "github/access-login",
@@ -117,7 +114,7 @@ data "aws_iam_policy_document" "claude_code_trust" {
 }
 
 # The parameter itself is deliberately not a resource here: the provider reads a
-# SecureString back on every refresh, which would land the token in HCP state.
+# SecureString back on every refresh, which would land the token in the state.
 # It is written with the CLI instead — see the rotate-credential skill.
 data "aws_iam_policy_document" "claude_code" {
   statement {
@@ -158,10 +155,16 @@ resource "aws_kms_external_key" "github_app" {
   key_usage = "SIGN_VERIFY"
 
   # key_material_base64 is deliberately left out: handing the key to Terraform
-  # would land it in HCP state, which is the copy this whole arrangement
+  # would land it in the state, which is the copy this whole arrangement
   # removes. The key is PendingImport — and unusable — until the material is
   # imported with the CLI (`mise run app:key-import`), and enabled follows from
   # that import rather than from anything written here.
+
+  # An imported key comes back without its spec, and the difference would
+  # replace it, taking the material along. AWS never changes the spec of a key.
+  lifecycle {
+    ignore_changes = [key_spec]
+  }
 }
 
 # Workflows name the key through its alias, so replacing the material — a new
@@ -320,7 +323,7 @@ resource "aws_iam_user_policy" "external_secrets" {
 }
 
 # The access key is not a resource either: aws_iam_access_key would put the
-# secret half in HCP state. `mise run external-secrets:key` mints it into
+# secret half in the state. `mise run external-secrets:key` mints it into
 # Parameter Store, and a workflow of this repository carries it into the
 # cluster with its own OIDC identity — the one Secret the operator cannot
 # fetch for itself.

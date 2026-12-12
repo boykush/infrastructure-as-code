@@ -1,6 +1,6 @@
 ---
 name: local-setup
-description: このリポジトリを手元で触れるようにする（toolchain、HCP の backend、kubectl）。「terraform init が通らない」「kubectl が繋がらない」「新しいマシンで始める」ときに使う。
+description: このリポジトリを手元で触れるようにする（toolchain、Terraform の backend、kubectl）。「terraform init が通らない」「kubectl が繋がらない」「新しいマシンで始める」ときに使う。
 ---
 
 # 手元の環境を作る
@@ -9,13 +9,12 @@ toolchain は `mise.toml` が固定している。個々を固定した理由は
 
 ```sh
 mise install
-mise run tf:login       # HCP の backend。ブラウザで token を発行して貼る（マシンごとに1回）
 ```
 
-`terraform plan` まで手元で回すなら、provider の認証情報が要る。普段は PR の plan（CI）で足りる。
+`terraform plan` まで手元で回すなら、backend（S3）と provider の認証情報が要る。普段は PR の plan（CI）で足りる。
 
 ```sh
-mise exec -- aws login                          # DO の token は Parameter Store から読む。doctl も同じ変数を見る
+mise exec -- aws login                          # state もここから先の値も、この認証で読む
 export DIGITALOCEAN_ACCESS_TOKEN="$(mise exec -- aws ssm get-parameter --with-decryption --region ap-northeast-1 \
   --name /secrets/digitalocean/cluster --query Parameter.Value --output text)"
 export CLOUDFLARE_API_TOKEN="$(mise exec -- aws ssm get-parameter --with-decryption --region ap-northeast-1 \
