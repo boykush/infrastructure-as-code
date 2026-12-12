@@ -13,7 +13,7 @@ metadata:
 spec:
   project: default
   sources:
-    # targetRevision is the version, bumped by hand like the remote bases.
+    # targetRevision is the version, bumped by Renovate like the remote bases.
     - repoURL: https://opencost.github.io/opencost-helm-chart
       chart: opencost
       targetRevision: 2.5.33
