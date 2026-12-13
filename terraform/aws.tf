@@ -316,6 +316,49 @@ data "aws_iam_policy_document" "github_app_trust" {
       }
     }
   }
+
+  # Any owned repository, whoever merged; what narrows it is the one file of
+  # boykush/workflows it signs from.
+  dynamic "statement" {
+    for_each = local.github_apps_by_name[each.key].merged_workflow == null ? [] : [local.github_apps_by_name[each.key].merged_workflow]
+
+    content {
+      effect  = "Allow"
+      actions = ["sts:AssumeRoleWithWebIdentity"]
+
+      principals {
+        type        = "Federated"
+        identifiers = [aws_iam_openid_connect_provider.github.arn]
+      }
+
+      condition {
+        test     = "StringEquals"
+        variable = "token.actions.githubusercontent.com:aud"
+        values   = ["sts.amazonaws.com"]
+      }
+
+      condition {
+        test     = "StringLike"
+        variable = "token.actions.githubusercontent.com:sub"
+        values = [
+          "repo:${var.github_owner}/*:pull_request",
+          "repo:${var.github_owner}@${var.github_owner_id}/*:pull_request",
+        ]
+      }
+
+      condition {
+        test     = "StringEquals"
+        variable = "token.actions.githubusercontent.com:repository_owner_id"
+        values   = [tostring(var.github_owner_id)]
+      }
+
+      condition {
+        test     = "StringLike"
+        variable = "token.actions.githubusercontent.com:job_workflow_ref"
+        values   = ["${var.github_owner}/workflows/${statement.value}@*"]
+      }
+    }
+  }
 }
 
 data "aws_iam_policy_document" "github_app" {
