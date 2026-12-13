@@ -317,10 +317,9 @@ data "aws_iam_policy_document" "github_app_trust" {
     }
   }
 
-  # Any owned repository, whoever merged; what narrows it is the one file of
-  # boykush/workflows it signs from.
+  # Any owned repository, but only its main branch and only the one file there.
   dynamic "statement" {
-    for_each = local.github_apps_by_name[each.key].merged_workflow == null ? [] : [local.github_apps_by_name[each.key].merged_workflow]
+    for_each = local.github_apps_by_name[each.key].main_workflow == null ? [] : [local.github_apps_by_name[each.key].main_workflow]
 
     content {
       effect  = "Allow"
@@ -341,8 +340,8 @@ data "aws_iam_policy_document" "github_app_trust" {
         test     = "StringLike"
         variable = "token.actions.githubusercontent.com:sub"
         values = [
-          "repo:${var.github_owner}/*:pull_request",
-          "repo:${var.github_owner}@${var.github_owner_id}/*:pull_request",
+          "repo:${var.github_owner}/*:ref:refs/heads/main",
+          "repo:${var.github_owner}@${var.github_owner_id}/*:ref:refs/heads/main",
         ]
       }
 
@@ -355,7 +354,7 @@ data "aws_iam_policy_document" "github_app_trust" {
       condition {
         test     = "StringLike"
         variable = "token.actions.githubusercontent.com:job_workflow_ref"
-        values   = ["${var.github_owner}/workflows/${statement.value}@*"]
+        values   = ["${var.github_owner}/*/${statement.value}@refs/heads/main"]
       }
     }
   }
