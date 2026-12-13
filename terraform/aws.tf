@@ -316,6 +316,48 @@ data "aws_iam_policy_document" "github_app_trust" {
       }
     }
   }
+
+  # Any owned repository, but only its main branch and only the one file there.
+  dynamic "statement" {
+    for_each = local.github_apps_by_name[each.key].main_workflow == null ? [] : [local.github_apps_by_name[each.key].main_workflow]
+
+    content {
+      effect  = "Allow"
+      actions = ["sts:AssumeRoleWithWebIdentity"]
+
+      principals {
+        type        = "Federated"
+        identifiers = [aws_iam_openid_connect_provider.github.arn]
+      }
+
+      condition {
+        test     = "StringEquals"
+        variable = "token.actions.githubusercontent.com:aud"
+        values   = ["sts.amazonaws.com"]
+      }
+
+      condition {
+        test     = "StringLike"
+        variable = "token.actions.githubusercontent.com:sub"
+        values = [
+          "repo:${var.github_owner}/*:ref:refs/heads/main",
+          "repo:${var.github_owner}@${var.github_owner_id}/*:ref:refs/heads/main",
+        ]
+      }
+
+      condition {
+        test     = "StringEquals"
+        variable = "token.actions.githubusercontent.com:repository_owner_id"
+        values   = [tostring(var.github_owner_id)]
+      }
+
+      condition {
+        test     = "StringLike"
+        variable = "token.actions.githubusercontent.com:job_workflow_ref"
+        values   = ["${var.github_owner}/*/${statement.value}@refs/heads/main"]
+      }
+    }
+  }
 }
 
 data "aws_iam_policy_document" "github_app" {

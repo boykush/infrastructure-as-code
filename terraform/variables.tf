@@ -260,6 +260,9 @@ variable "github_apps" {
     # inside this reusable workflow of boykush/workflows, which neither checks out nor
     # runs the pull request's code. Its path in that repository; null for none.
     dependabot_workflow = optional(string)
+    # Also trusts a run of this workflow file, by its path, on the main branch of any
+    # of the owner's repositories: only what was merged there runs. null for none.
+    main_workflow = optional(string)
   }))
   description = "GitHub Apps whose private key is imported into KMS, each with the repositories whose workflows may sign as it. What a repository is trusted with is the signature, never the key."
 
@@ -294,6 +297,9 @@ variable "github_apps" {
       name                = "boykush-repo-writer"
       repositories        = ["livt", "scraps"]
       dependabot_workflow = ".github/workflows/dependabot-merge.yml"
+      # Tells github-management that a Dependabot pull request was merged; the
+      # caller is fanned out by github-management.
+      main_workflow = ".github/workflows/dependabot-merged.yml"
     },
   ]
 
