@@ -1,4 +1,4 @@
-# /cluster-secrets/finlake/finlake-r2-sync/FINLAKE_S3_ENDPOINT
+# /cluster-secrets/finlake/finlake-r2/FINLAKE_S3_ENDPOINT
 
 finlake が R2 に繋ぐ S3 エンドポイント。Cloudflare の account が変わったときだけ変わる。
 

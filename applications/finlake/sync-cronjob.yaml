@@ -55,7 +55,7 @@ spec:
               # with the token. The MCP server shares this Secret.
               envFrom:
                 - secretRef:
-                    name: finlake-r2-sync
+                    name: finlake-r2
               securityContext:
                 allowPrivilegeEscalation: false
                 readOnlyRootFilesystem: true
