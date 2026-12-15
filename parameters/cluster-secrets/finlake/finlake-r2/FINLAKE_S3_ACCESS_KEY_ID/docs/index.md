@@ -1,4 +1,4 @@
-# /cluster-secrets/finlake/finlake-r2-sync/FINLAKE_S3_ACCESS_KEY_ID
+# /cluster-secrets/finlake/finlake-r2/FINLAKE_S3_ACCESS_KEY_ID
 
 finlake が R2 のバケット `finlake` を読み書きする R2 API token の Access Key ID。`FINLAKE_S3_SECRET_ACCESS_KEY` と対で、
 同じ token から出る。

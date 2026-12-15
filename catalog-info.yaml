@@ -283,8 +283,8 @@ metadata:
   description: >-
     finlake の R2 API token の Access Key ID。sync と mcp が読む。SECRET_ACCESS_KEY と対で替わる
   annotations:
-    boykush.github.io/ssm-parameter-path: /cluster-secrets/finlake/finlake-r2-sync/FINLAKE_S3_ACCESS_KEY_ID
-    backstage.io/techdocs-ref: dir:./parameters/cluster-secrets/finlake/finlake-r2-sync/FINLAKE_S3_ACCESS_KEY_ID
+    boykush.github.io/ssm-parameter-path: /cluster-secrets/finlake/finlake-r2/FINLAKE_S3_ACCESS_KEY_ID
+    backstage.io/techdocs-ref: dir:./parameters/cluster-secrets/finlake/finlake-r2/FINLAKE_S3_ACCESS_KEY_ID
 spec:
   type: ssm-parameter
   owner: user:boykush
@@ -300,8 +300,8 @@ metadata:
     finlake が R2 に繋ぐ S3 エンドポイント。秘密ではないが、ここにある理由は applications/finlake/sync-cronjob.yaml
     のコメント
   annotations:
-    boykush.github.io/ssm-parameter-path: /cluster-secrets/finlake/finlake-r2-sync/FINLAKE_S3_ENDPOINT
-    backstage.io/techdocs-ref: dir:./parameters/cluster-secrets/finlake/finlake-r2-sync/FINLAKE_S3_ENDPOINT
+    boykush.github.io/ssm-parameter-path: /cluster-secrets/finlake/finlake-r2/FINLAKE_S3_ENDPOINT
+    backstage.io/techdocs-ref: dir:./parameters/cluster-secrets/finlake/finlake-r2/FINLAKE_S3_ENDPOINT
 spec:
   type: ssm-parameter
   owner: user:boykush
@@ -316,8 +316,8 @@ metadata:
   description: >-
     finlake の R2 API token の Secret Access Key。ACCESS_KEY_ID と対で替わる
   annotations:
-    boykush.github.io/ssm-parameter-path: /cluster-secrets/finlake/finlake-r2-sync/FINLAKE_S3_SECRET_ACCESS_KEY
-    backstage.io/techdocs-ref: dir:./parameters/cluster-secrets/finlake/finlake-r2-sync/FINLAKE_S3_SECRET_ACCESS_KEY
+    boykush.github.io/ssm-parameter-path: /cluster-secrets/finlake/finlake-r2/FINLAKE_S3_SECRET_ACCESS_KEY
+    backstage.io/techdocs-ref: dir:./parameters/cluster-secrets/finlake/finlake-r2/FINLAKE_S3_SECRET_ACCESS_KEY
 spec:
   type: ssm-parameter
   owner: user:boykush
