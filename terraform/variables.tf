@@ -177,6 +177,7 @@ variable "claude_code_repositories" {
     "finlake",
     "infrastructure-as-code",
     "livt",
+    "livw",
     "renovate-runner",
     "scraps",
     "wiki",
