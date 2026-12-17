@@ -17,6 +17,6 @@ images:
     newTag: main
     digest: sha256:086f99a86df4f01baf9bfdb499d1d1b859db9616239a7e3a5c20fea5c120be92
   - name: ghcr.io/boykush/wiki-mcp-server
-    digest: sha256:34de2489b8a653af14b20a023277599e66d886d8cb722684abd33d97c8de591f
+    digest: sha256:ca640774242f4cf0ed541e30b2fd1196b516793c72a58d80f61670bac19da0e4
     newName: ghcr.io/boykush/wiki-mcp-server
     newTag: main
