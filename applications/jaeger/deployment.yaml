@@ -33,7 +33,7 @@ spec:
         - name: jaeger
           # Image Updater follows only what an ImageUpdater CR names, so Renovate
           # bumps this tag, like cloudflared's.
-          image: jaegertracing/jaeger:2.21.0
+          image: jaegertracing/jaeger:2.23.0
           args:
             - --config
             - /etc/jaeger/config.yaml
