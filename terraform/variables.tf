@@ -173,6 +173,7 @@ variable "claude_code_repositories" {
     "adr",
     "backstage-app",
     "boykush",
+    "chrome-spaces",
     "dotfiles",
     "finlake",
     "infrastructure-as-code",
