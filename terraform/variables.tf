@@ -303,6 +303,16 @@ variable "github_apps" {
       # caller is fanned out by github-management.
       main_workflow = ".github/workflows/dependabot-merged.yml"
     },
+    # Unlike the others, owned by the boykush-org organization, not the boykush
+    # account, and installed only there: a user's Project cannot be written from a
+    # workflow without a PAT. livw's workflows add issues to the organization's
+    # Project and set their Status. Its permissions stay at organization projects,
+    # like the other single-purpose Apps here.
+    {
+      name         = "boykush-projects"
+      repositories = ["livw"]
+      main_only    = true
+    },
   ]
 
   validation {
