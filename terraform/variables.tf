@@ -305,9 +305,9 @@ variable "github_apps" {
     },
     # Unlike the others, owned by the boykush-org organization, not the boykush
     # account, and installed only there: a user's Project cannot be written from a
-    # workflow without a PAT. livw's workflows add issues to the organization's
-    # Project and set their Status. Its permissions stay at organization projects,
-    # like the other single-purpose Apps here.
+    # workflow without a PAT. Any repository whose issues go on that Project signs
+    # as it to add them and set their Status. Its permissions stay at organization
+    # projects, like the other single-purpose Apps here.
     {
       name         = "boykush-projects"
       repositories = ["livw"]
