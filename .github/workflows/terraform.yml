@@ -157,6 +157,42 @@ jobs:
             echo "ANTHROPIC_PROFILE=terraform"
           } >>"$GITHUB_ENV"
 
+      # TEMPORARY: what the exchanged token may do. Removed before merge.
+      - name: Diagnose the Anthropic token
+        if: github.event_name == 'pull_request'
+        env:
+          RULE_ID: fdrl_01H2NjbAtaqh9XgyJztVnY3h
+          SERVICE_ACCOUNT_ID: svac_011SR87z452yra49esixbKu3
+          ORGANIZATION_ID: 6d74971d-2f41-4bd7-83d8-a9ce4749f08a
+        run: |
+          set -euo pipefail
+          api=https://api.anthropic.com
+          for ws in wrkspc_01LPmCVAQ1gymqjvj3CkiAVu ""; do
+            echo "== workspace_id: ${ws:-none}"
+            jwt=$(curl -fsS -H "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" \
+              "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=$api" | jq -er .value)
+            echo "::add-mask::$jwt"
+            body=$(jq -n --arg jwt "$jwt" --arg ws "$ws" '{
+              grant_type: "urn:ietf:params:oauth:grant-type:jwt-bearer",
+              assertion: $jwt,
+              federation_rule_id: env.RULE_ID,
+              organization_id: env.ORGANIZATION_ID,
+              service_account_id: env.SERVICE_ACCOUNT_ID
+            } + (if $ws == "" then {} else {workspace_id: $ws} end)')
+            out=$(curl -sS "$api/v1/oauth/token" -H 'content-type: application/json' --data @- <<<"$body")
+            token=$(jq -r '.access_token // empty' <<<"$out")
+            if [ -n "$token" ]; then echo "::add-mask::$token"; fi
+            jq -c 'del(.access_token, .refresh_token)' <<<"$out"
+            if [ -z "$token" ]; then continue; fi
+            for path in "models?limit=1" organizations/me "organizations/federation_rules?limit=5" \
+              "organizations/federation_rules/$RULE_ID" "organizations/service_accounts/$SERVICE_ACCOUNT_ID"; do
+              code=$(curl -sS -o "$RUNNER_TEMP/r.json" -w '%{http_code}' "$api/v1/$path" \
+                -H "Authorization: Bearer $token" -H 'anthropic-version: 2023-06-01' \
+                -H 'anthropic-beta: oauth-2025-04-20')
+              echo "$code $path $(jq -c '{type, id, organization_role, oauth_scope, ids: [.data[]?.id], error: .error.message}' "$RUNNER_TEMP/r.json" 2>/dev/null || true)"
+            done
+          done
+
       - name: Terraform Plan
         if: github.event_name == 'pull_request'
         env:
