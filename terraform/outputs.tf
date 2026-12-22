@@ -64,3 +64,14 @@ output "external_secrets_credential_role_arn" {
   description = "Role that reads the operator's access key from Parameter Store (written into .github/workflows/external-secrets-credential.yml)."
   value       = aws_iam_role.external_secrets_credential.arn
 }
+
+# What boykush/livw writes into implement-aw.md as engine.auth.
+output "livw_anthropic_auth" {
+  description = "Ids livw's implement-aw workflow exchanges its OIDC token with."
+  value = {
+    federation-rule-id = anthropic_federation_rule.livw_implementer.id
+    organization-id    = var.anthropic_organization_id
+    service-account-id = anthropic_service_account.livw_implementer.id
+    workspace-id       = anthropic_workspace.livw.id
+  }
+}
