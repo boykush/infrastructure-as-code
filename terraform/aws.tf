@@ -26,6 +26,10 @@ locals {
     "owner/email",
   ]
 
+  # One parameter per repository, named after it.
+  anthropic_ids_parameter_path = "/anthropic"
+  anthropic_ids_parameters_arn = "arn:aws:ssm:${var.aws_region}:${local.aws_account_id}:parameter${local.anthropic_ids_parameter_path}/*"
+
   # Both are paths, so what a policy names is everything under them.
   cluster_secrets_parameters_arn             = "arn:aws:ssm:${var.aws_region}:${local.aws_account_id}:parameter${var.cluster_secrets_parameter_path}/*"
   external_secrets_credential_parameters_arn = "arn:aws:ssm:${var.aws_region}:${local.aws_account_id}:parameter${var.external_secrets_credential_parameter_path}/*"
@@ -33,6 +37,7 @@ locals {
   # The roles below are named here rather than read off the resources, because
   # the policy CI applies with has to name them before they exist — see the
   # ordering note there. Same construction as the parameter ARNs above.
+  anthropic_ids_role_name    = "github-actions-anthropic-ids"
   external_secrets_role_name = "github-actions-external-secrets"
   external_secrets_user_name = "external-secrets"
   budget_name                = "monthly"
@@ -523,6 +528,7 @@ data "aws_iam_policy_document" "terraform" {
       aws_iam_openid_connect_provider.github.arn,
       aws_iam_role.claude_code.arn,
       aws_iam_role.terraform.arn,
+      "arn:aws:iam::${local.aws_account_id}:role/${local.anthropic_ids_role_name}",
       "arn:aws:iam::${local.aws_account_id}:role/${local.external_secrets_role_name}",
       "arn:aws:iam::${local.aws_account_id}:user/${local.external_secrets_user_name}",
       ], [
@@ -537,6 +543,30 @@ data "aws_iam_policy_document" "terraform" {
     effect    = "Allow"
     actions   = ["ssm:GetParameter"]
     resources = [for name in local.terraform_secrets : "${local.secret_arn}/${name}"]
+  }
+
+  # The parameters Terraform does write: ids, not credentials.
+  statement {
+    effect = "Allow"
+
+    actions = [
+      "ssm:AddTagsToResource",
+      "ssm:DeleteParameter",
+      "ssm:GetParameter",
+      "ssm:GetParameters",
+      "ssm:ListTagsForResource",
+      "ssm:PutParameter",
+      "ssm:RemoveTagsFromResource",
+    ]
+
+    resources = [local.anthropic_ids_parameters_arn]
+  }
+
+  # Listing names no resource. It shows names and never values.
+  statement {
+    effect    = "Allow"
+    actions   = ["ssm:DescribeParameters"]
+    resources = ["*"]
   }
 
   # Neither of these names a resource: the key does not exist yet when it is

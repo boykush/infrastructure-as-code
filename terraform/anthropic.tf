@@ -4,7 +4,8 @@
 # Console organization's API credits, not the subscription's usage.
 #
 # The ids are not secret: they are useless without an OIDC token the rule
-# matches, so the workflows write them out.
+# matches. The workflows read them from Parameter Store on every run, so an id
+# that changes here reaches them with nothing to copy.
 
 # The rule this configuration itself applies with. Only the Console can create
 # one with the org:admin scope, so it is read here and not managed, and neither
@@ -61,4 +62,71 @@ resource "anthropic_federation_rule" "livw_implementer" {
   }
 
   depends_on = [anthropic_workspace_service_account.livw_implementer]
+}
+
+# Terraform may hold this one, unlike the tokens in aws.tf: a plain String, with
+# nothing in it that the state must not show.
+resource "aws_ssm_parameter" "livw_anthropic_ids" {
+  # CI may write it only once this apply has widened its role.
+  depends_on = [aws_iam_role_policy.terraform]
+
+  name        = "${local.anthropic_ids_parameter_path}/livw"
+  description = "Ids livw's implement-aw workflow exchanges its OIDC token with."
+  type        = "String"
+  value = jsonencode({
+    federation-rule-id = anthropic_federation_rule.livw_implementer.id
+    organization-id    = var.anthropic_organization_id
+    service-account-id = anthropic_service_account.livw_implementer.id
+    workspace-id       = anthropic_workspace.livw.id
+  })
+}
+
+# Main alone, as the federation rules are: the ids are of no use elsewhere.
+data "aws_iam_policy_document" "anthropic_ids_trust" {
+  statement {
+    effect  = "Allow"
+    actions = ["sts:AssumeRoleWithWebIdentity"]
+
+    principals {
+      type        = "Federated"
+      identifiers = [aws_iam_openid_connect_provider.github.arn]
+    }
+
+    condition {
+      test     = "StringEquals"
+      variable = "token.actions.githubusercontent.com:aud"
+      values   = ["sts.amazonaws.com"]
+    }
+
+    condition {
+      test     = "StringLike"
+      variable = "token.actions.githubusercontent.com:sub"
+      values = [
+        "repo:${var.github_owner}/livw:ref:refs/heads/main",
+        "repo:${var.github_owner}@${var.github_owner_id}/livw@*:ref:refs/heads/main",
+      ]
+    }
+  }
+}
+
+data "aws_iam_policy_document" "anthropic_ids" {
+  statement {
+    effect    = "Allow"
+    actions   = ["ssm:GetParameter"]
+    resources = [local.anthropic_ids_parameters_arn]
+  }
+}
+
+resource "aws_iam_role" "anthropic_ids" {
+  depends_on = [aws_iam_role_policy.terraform]
+
+  name               = local.anthropic_ids_role_name
+  description        = "Read the Anthropic ids from Parameter Store, for workflows that call the Claude API through WIF"
+  assume_role_policy = data.aws_iam_policy_document.anthropic_ids_trust.json
+}
+
+resource "aws_iam_role_policy" "anthropic_ids" {
+  name   = "read-anthropic-ids"
+  role   = aws_iam_role.anthropic_ids.id
+  policy = data.aws_iam_policy_document.anthropic_ids.json
 }
