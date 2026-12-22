@@ -102,5 +102,6 @@ boykush の個人アプリケーションを載せる Kubernetes 基盤の IaC �
 
 - **CI が apply に使うルール（`org:admin`）だけは Console で作る**。API からは作れない。ID は `terraform/variables.tf` と `.github/workflows/terraform.yml` の両方にあるので、作り直したら両方を替える。その裏の issuer も Console の管理で、Terraform では読むだけ。
 - **このルールは PR の plan も通す**。main に絞ると plan が落ちる。代わりに、この repo に branch を push できる人は Console 組織の管理者と同じことができる（AWS の role と同じ範囲）。
+- **Console の組織が個人用（Individual Org）のままだと、`org:admin` のトークンも管理 API に断られる**。`organizations/me` が 403、ルールやサービスアカウントは 404 になる。Console の Organization の設定で変換すると通る（ID は変わらない）。
 - **ルールは `sub` ではなく claim で絞る**。`repository_id` と `workflow_ref` を使い、呼ばせる workflow まで名指しする。
 - **workspace は用途ごとに分ける**。支出の上限は Console で付ける——API での設定は申請制の preview。
