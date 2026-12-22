@@ -320,3 +320,21 @@ variable "github_apps" {
     error_message = "Each app name can appear once: it names the key, its alias and the role."
   }
 }
+
+variable "anthropic_organization_id" {
+  type        = string
+  description = "Claude Console organization the Anthropic resources belong to, and whose API credits they spend."
+  default     = "6d74971d-2f41-4bd7-83d8-a9ce4749f08a"
+}
+
+variable "anthropic_terraform_rule_id" {
+  type        = string
+  description = "Federation rule this repository's CI applies with (org:admin). Made by hand in the Console, the only place that can; .github/workflows/terraform.yml names it too."
+  default     = "fdrl_01H2NjbAtaqh9XgyJztVnY3h"
+}
+
+variable "livw_repository_id" {
+  type        = number
+  description = "Numeric id of boykush/livw, as GitHub writes it into the repository_id claim."
+  default     = 1499400001
+}

@@ -96,4 +96,11 @@ boykush の個人アプリケーションを載せる Kubernetes 基盤の IaC �
 - **role は App ごとに分ける**。`kms:Sign` を1つの role にまとめると、renovate-runner の run が全 repo を管理する App として署名できてしまう。App と repo の対応は `var.github_apps` だけが持つ。
 - **CI に `kms:Sign` / `kms:ImportKeyMaterial` / `kms:PutKeyPolicy` を足さない**。`github-actions-terraform` は key を作れるが使えない、というのがこの構成の要で、どれか1つ足すと成立しなくなる。
 - **CI の policy は、これから作る role を文字列で名指しする**。resource の ARN を読むと policy が role の後ろに並び、作る権限が作った後に来る。role 名を `local.github_app_role_names` に置いて policy と resource の両方がそれを使い、`depends_on = [aws_iam_role_policy.terraform]` で更新を先に走らせている——**これがあるからローカル apply が要らない**。KMS の key は ARN を先に書けないので `key/*` と `alias/*` で絞る。
-- トークンを構造的に無くす道は [Claude 自身の WIF](https://platform.claude.com/docs/en/manage-claude/workload-identity-federation)（`anthropic_federation_rule_id`、`claude-code-action` が対応済み）だが、**API 従量課金**になり Max のシートでは使えない。この repo が AWS を選んだのはそのため。
+- **Claude のトークンを WIF に置き換えない**。[Claude 自身の WIF](https://platform.claude.com/docs/en/manage-claude/workload-identity-federation) は API の課金になる。Max に付く月 $100 の API クレジットは使えるが、`claude-code-action` の実行は対象外。サブスクのトークンを受け付けない gh-aw だけが WIF を使う（下の節）。
+
+## Anthropic（`terraform/anthropic.tf`）
+
+- **CI が apply に使うルール（`org:admin`）だけは Console で作る**。API からは作れない。ID は `terraform/variables.tf` と `.github/workflows/terraform.yml` の両方にあるので、作り直したら両方を替える。その裏の issuer も Console の管理で、Terraform では読むだけ。
+- **このルールは PR の plan も通す**。main に絞ると plan が落ちる。代わりに、この repo に branch を push できる人は Console 組織の管理者と同じことができる（AWS の role と同じ範囲）。
+- **ルールは `sub` ではなく claim で絞る**。`repository_id` と `workflow_ref` を使い、呼ばせる workflow まで名指しする。
+- **workspace は用途ごとに分ける**。支出の上限は Console で付ける——API での設定は申請制の preview。

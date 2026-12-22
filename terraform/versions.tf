@@ -28,5 +28,11 @@ terraform {
       source  = "hashicorp/aws"
       version = "~> 6.0"
     }
+
+    # In beta: a minor release can change a resource's arguments.
+    anthropic = {
+      source  = "anthropics/anthropic"
+      version = "~> 0.5.0"
+    }
   }
 }

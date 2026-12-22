@@ -15,3 +15,10 @@ provider "cloudflare" {}
 provider "aws" {
   region = var.aws_region
 }
+
+# Authentication comes from the profile ANTHROPIC_PROFILE names, which CI writes
+# around the run's own OIDC token (.github/workflows/terraform.yml). An
+# ANTHROPIC_API_KEY in the environment would win over it without a warning.
+provider "anthropic" {
+  organization_id = var.anthropic_organization_id
+}
