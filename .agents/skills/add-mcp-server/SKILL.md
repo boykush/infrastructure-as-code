@@ -25,3 +25,4 @@ description: remote MCP サーバーを1つ増やし、tunnel 経由で `<name>-
 
 - PR の `Terraform` check の plan に、DNS record と tunnel の route が1つずつ増えていること
 - merge 後、`https://<name>-mcp.<ドメイン>/mcp` に MCP クライアントで繋がること。tunnel を疑うときは port-forward で切り分ける
+- claude.ai からも使うなら `mise run claude:connectors` で登録する。ブラウザでの確認が要るので、人に流してもらう

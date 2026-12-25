@@ -1,0 +1,21 @@
+#!/usr/bin/env bash
+#MISE description="Add every MCP server published here to claude.ai as a connector"
+
+# Safe to re-run: a server already connected is only reported. A new one opens
+# claude.ai in the browser, where adding it is confirmed by hand. The list is
+# agentgateway's routes; <name>-mcp-ci takes a workflow's token, not a login,
+# and so is left out.
+set -euo pipefail
+config="${MISE_PROJECT_ROOT:?run it with mise run}/applications/agentgateway/config.yaml"
+hosts="$(grep 'hostnames:' "$config" | grep -oE '[a-z0-9-]+-mcp\.[a-z0-9.-]+')"
+
+failed=""
+# Not a while-read loop: claude reads stdin while it waits for the browser.
+for host in $hosts; do
+  echo "== $host" >&2
+  claude mcp add --web "${host%%.*}" "https://$host/mcp" || failed+=" $host"
+done
+if [ -n "$failed" ]; then
+  echo "not added:$failed" >&2
+  exit 1
+fi
