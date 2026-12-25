@@ -74,10 +74,14 @@ locals {
 
   github_app_subjects = {
     for app in var.github_apps : app.name => flatten([
-      for repository in app.repositories : [
+      [for repository in app.repositories : [
         "repo:${var.github_owner}/${repository}:${local.github_app_refs[app.name]}",
         "repo:${var.github_owner}@${var.github_owner_id}/${repository}@*:${local.github_app_refs[app.name]}",
-      ]
+      ]],
+      [for repository in app.main_repositories : [
+        "repo:${var.github_owner}/${repository}:ref:refs/heads/main",
+        "repo:${var.github_owner}@${var.github_owner_id}/${repository}@*:ref:refs/heads/main",
+      ]],
     ])
   }
 }

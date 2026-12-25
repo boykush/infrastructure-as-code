@@ -258,6 +258,9 @@ variable "github_apps" {
     # wakes executes that branch's own copy of the workflows, so trusting every
     # ref hands the signature to whatever can push a branch there.
     main_only = optional(bool, false)
+    # Trusts these repositories too, each only from its main branch, whatever main_only
+    # says of the others.
+    main_repositories = optional(list(string), [])
     # Also trusts a run Dependabot wakes in any of the owner's repositories, but only
     # inside this reusable workflow of boykush/workflows, which neither checks out nor
     # runs the pull request's code. Its path in that repository; null for none.
@@ -294,10 +297,12 @@ variable "github_apps" {
     # checks a ruleset requires. Its permissions stay at contents and
     # pull-requests: a shared write credential that accretes them is a master
     # key. The list is who may sign; where a write lands is where it is installed.
-    # dependabot-merge turns on auto-merge with it too.
+    # dependabot-merge turns on auto-merge with it too. livw's gh-aw implementer opens
+    # its pull request with it, from main, where an issue's label starts it.
     {
       name                = "boykush-repo-writer"
       repositories        = ["livt", "scraps"]
+      main_repositories   = ["livw"]
       dependabot_workflow = ".github/workflows/dependabot-merge.yml"
       # Tells github-management that a Dependabot pull request was merged; the
       # caller is fanned out by github-management.
