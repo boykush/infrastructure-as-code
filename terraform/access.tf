@@ -106,10 +106,10 @@ resource "cloudflare_zero_trust_access_application" "mcp" {
   oauth_configuration = {
     enabled = true
     # The grant is how long a client goes between logins, and has no documented
-    # default. Two weeks is the top of what Cloudflare advises for agents; the
-    # short access token is what has the policy checked again on each refresh.
+    # default. Cloudflare advises one to two weeks for agents; the short access
+    # token is what has the policy checked again on each refresh.
     grant = {
-      session_duration      = "336h"
+      session_duration      = "168h"
       access_token_lifetime = "15m"
     }
     dynamic_client_registration = {
