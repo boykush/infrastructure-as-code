@@ -105,6 +105,13 @@ resource "cloudflare_zero_trust_access_application" "mcp" {
   # destination above, so finlake is one registration away from claude.ai too.
   oauth_configuration = {
     enabled = true
+    # The grant is how long a client goes between logins, and has no documented
+    # default. Cloudflare advises one to two weeks for agents; the short access
+    # token is what has the policy checked again on each refresh.
+    grant = {
+      session_duration      = "168h"
+      access_token_lifetime = "15m"
+    }
     dynamic_client_registration = {
       enabled                = true
       allow_any_on_localhost = true
