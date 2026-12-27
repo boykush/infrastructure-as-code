@@ -5,6 +5,7 @@ kind: Kustomization
 # Adding a server means adding its directory here and its image below.
 resources:
   - adr
+  - livt
   - wiki
   - imageupdater.yaml
 
@@ -16,6 +17,9 @@ images:
     newName: ghcr.io/boykush/adr-mcp-server
     newTag: main
     digest: sha256:4dab198c53a398b7e7dbbf698780ad91124a8e1dcf819f9889f50e080e86d37c
+  - name: ghcr.io/boykush/livt-mcp-server
+    newName: ghcr.io/boykush/livt-mcp-server
+    newTag: release
   - name: ghcr.io/boykush/wiki-mcp-server
     digest: sha256:8fb6fd44aae443a0ff3bb324897d3117f3d1da026fe78ef3e0974b3b70a93803
     newName: ghcr.io/boykush/wiki-mcp-server

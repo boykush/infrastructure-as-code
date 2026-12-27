@@ -1,0 +1,57 @@
+# The MCP server for boykush/livt: livt's own glossary and domain rules, for the
+# coding agents of people who use livt. Named for the repository, like adr.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: livt
+spec:
+  # One node, and what it serves is baked into the image, so there is no state
+  # to spread across replicas.
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: livt
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: livt
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: livt
+          # Built in boykush/livt on each release: livt plus its own ubiquitous/
+          # and automations/, and nothing else of that repository.
+          # The tag here is only what the kustomization's images block matches
+          # on; what actually runs is the digest pinned there.
+          image: ghcr.io/boykush/livt-mcp-server:release
+          # The entrypoint already ends in `--http`. Like adi, livt checks Host
+          # only on connections accepted on loopback, so no allowed host.
+          args:
+            - "0.0.0.0:8080"
+          ports:
+            - name: http
+              containerPort: 8080
+          # The MCP endpoint only answers POST, so readiness checks the socket.
+          readinessProbe:
+            tcpSocket:
+              port: http
+            initialDelaySeconds: 2
+          livenessProbe:
+            tcpSocket:
+              port: http
+            periodSeconds: 30
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: [ALL]
+          resources:
+            requests:
+              cpu: 25m
+              memory: 32Mi
+            limits:
+              memory: 128Mi

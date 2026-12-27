@@ -11,6 +11,14 @@ frontendPolicies:
     # The servers trace every request, and without this the gateway's hop
     # would be missing from all the ones a client sent without an ID.
     randomSampling: true
+    # People other than the owner call livt-mcp, from work machines too, and
+    # their own livt repository uses the same livt:// scheme. A read meant for
+    # that one and sent here is refused below, but its URI, which may name a
+    # story of theirs, would still be recorded. So neither the traces nor the
+    # logs keep a request for a resource there.
+    filter: &no-livt-resources '!(request.host == "livt-mcp.boykush.com" && has(mcp.resource))'
+  accessLog:
+    filter: *no-livt-resources
 
 binds:
   - port: 3000
@@ -37,6 +45,22 @@ binds:
                     - name: wiki
                       mcp:
                         host: http://wiki.remote-mcp-server.svc.cluster.local:1113/mcp
+          - hostnames: [livt-mcp.boykush.com]
+            policies:
+              # Only the tools that take no argument, so a caller has nothing of
+              # its own to send. An allow list: what livt adds later stays
+              # hidden until it is named here, and so do its resources.
+              mcpAuthorization:
+                rules:
+                  - 'mcp.tool.name == "list_terms"'
+                  - 'mcp.tool.name == "list_domain_rules"'
+            backends:
+              - mcp:
+                  statefulMode: stateless
+                  targets:
+                    - name: livt
+                      mcp:
+                        host: http://livt.remote-mcp-server.svc.cluster.local:8080/mcp
           # The ones below are not public. Access runs the login and passes the
           # request on with a JWT it signed; checking that here, rather than
           # trusting the tunnel, is what refuses a caller inside the cluster.

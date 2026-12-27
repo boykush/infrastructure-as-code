@@ -68,6 +68,10 @@ variable "tunnel_routes" {
       service   = "http://agentgateway.agentgateway.svc.cluster.local:3000"
     },
     {
+      subdomain = "livt-mcp"
+      service   = "http://agentgateway.agentgateway.svc.cluster.local:3000"
+    },
+    {
       subdomain = "backstage"
       service   = "http://backstage.backstage.svc.cluster.local:7007"
     },
