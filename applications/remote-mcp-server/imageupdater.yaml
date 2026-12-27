@@ -37,3 +37,12 @@ spec:
           manifestTargets:
             kustomize:
               name: ghcr.io/boykush/adr-mcp-server
+        - alias: livt
+          # Moves with each livt release rather than with main: its users look
+          # words up in the livt they have.
+          imageName: ghcr.io/boykush/livt-mcp-server:release
+          commonUpdateSettings:
+            updateStrategy: digest
+          manifestTargets:
+            kustomize:
+              name: ghcr.io/boykush/livt-mcp-server

@@ -38,6 +38,7 @@ spec:
     - jaeger-mcp
   dependsOn:
     - component:adr
+    - component:livt
     - component:wiki
     - component:github-management
     - component:backstage-app
