@@ -36,7 +36,7 @@ jobs:
 
       # doctl and kubectl come from mise.toml, the same pins the rest of the repo uses.
       - name: Setup mise
-        uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
+        uses: jdx/mise-action@c722c743dbd892aaee8cd40b27c07c71f159aa28 # v5.7.0
 
       # The DO token is in Parameter Store, read with a role only this
       # repository's main can assume (terraform/aws.tf).
