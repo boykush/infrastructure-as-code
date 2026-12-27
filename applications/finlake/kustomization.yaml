@@ -24,4 +24,4 @@ images:
   - name: ghcr.io/boykush/finlake
     newName: ghcr.io/boykush/finlake
     newTag: main
-    digest: sha256:5884144b3c238956d49053b05f277e5750a33d90e7a8cc155b338400e802c068
+    digest: sha256:92ea72c549380593469bbd0c4607459035a830cd5b3fdebc3d375158005e0f13
