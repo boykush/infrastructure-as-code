@@ -1,5 +1,5 @@
 lockfile_version: '4'
-apm_version: 0.42.0
+apm_version: 1.0.2
 manifest_targets:
 - claude
 - codex
@@ -52,9 +52,9 @@ dependencies:
 - repo_url: boykush/backstage-app
   name: catalog-remote-mcp
   host: github.com
-  resolved_commit: c48cf80dbdf9fba7df82089c076a826bcb344815
-  resolved_ref: c48cf80dbdf9fba7df82089c076a826bcb344815
-  version: 0.2.0
+  resolved_commit: 1adbb05ff4a4eb493c89ba473bf2399f16bd3673
+  resolved_ref: 1adbb05ff4a4eb493c89ba473bf2399f16bd3673
+  version: 0.3.0
   virtual_path: agent-plugins/catalog-remote-mcp
   is_virtual: true
   package_type: skill_bundle
@@ -64,9 +64,9 @@ dependencies:
   - .claude/skills/catalog-entity
   - .claude/skills/catalog-entity/SKILL.md
   deployed_file_hashes:
-    .agents/skills/catalog-entity/SKILL.md: sha256:f0ae813299899965717f3e9b7cf269f4df4f4f0b305989d7126d49acf60d80d5
-    .claude/skills/catalog-entity/SKILL.md: sha256:f0ae813299899965717f3e9b7cf269f4df4f4f0b305989d7126d49acf60d80d5
-  content_hash: sha256:1fe8ede2d0aa7c89227a2b74e3e21e7dc9e1ee133609ba289c808bdf19d250b9
+    .agents/skills/catalog-entity/SKILL.md: sha256:e28a0684c8ba0f85d6c5480130fdfe9ff849ffe6d8aee5c9846e457f254e982f
+    .claude/skills/catalog-entity/SKILL.md: sha256:e28a0684c8ba0f85d6c5480130fdfe9ff849ffe6d8aee5c9846e457f254e982f
+  content_hash: sha256:f7e38e71d771fc441e5032511edde8b01eae2f221e2c73bee7012eb2cfcdea88
 deployments:
 - kind: project-relative
   target: claude
@@ -211,7 +211,7 @@ deployments:
   owners:
   - boykush/backstage-app/agent-plugins/catalog-remote-mcp
   active_owner: boykush/backstage-app/agent-plugins/catalog-remote-mcp
-  content_hash: sha256:f0ae813299899965717f3e9b7cf269f4df4f4f0b305989d7126d49acf60d80d5
+  content_hash: sha256:e28a0684c8ba0f85d6c5480130fdfe9ff849ffe6d8aee5c9846e457f254e982f
 - kind: project-relative
   target: claude
   value: .claude/skills/cluster-debug
@@ -463,7 +463,7 @@ deployments:
   owners:
   - boykush/backstage-app/agent-plugins/catalog-remote-mcp
   active_owner: boykush/backstage-app/agent-plugins/catalog-remote-mcp
-  content_hash: sha256:f0ae813299899965717f3e9b7cf269f4df4f4f0b305989d7126d49acf60d80d5
+  content_hash: sha256:e28a0684c8ba0f85d6c5480130fdfe9ff849ffe6d8aee5c9846e457f254e982f
 - kind: project-relative
   target: codex
   value: .agents/skills/cluster-debug
