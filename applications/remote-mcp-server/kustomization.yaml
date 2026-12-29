@@ -20,7 +20,7 @@ images:
   - name: ghcr.io/boykush/livt-mcp-server
     newName: ghcr.io/boykush/livt-mcp-server
     newTag: release
-    digest: sha256:18031ada24f459f443f62ea75b73dd40dc76a95b6a7d64513f1343dd002bfee1
+    digest: sha256:d6b13acedbbc8600875bc828af17376533b43e54949a63905a0f1f991be6c0f4
   - name: ghcr.io/boykush/wiki-mcp-server
     digest: sha256:8fb6fd44aae443a0ff3bb324897d3117f3d1da026fe78ef3e0974b3b70a93803
     newName: ghcr.io/boykush/wiki-mcp-server
