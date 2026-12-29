@@ -16,12 +16,12 @@ images:
   - name: ghcr.io/boykush/adr-mcp-server
     newName: ghcr.io/boykush/adr-mcp-server
     newTag: main
-    digest: sha256:4dab198c53a398b7e7dbbf698780ad91124a8e1dcf819f9889f50e080e86d37c
+    digest: sha256:0be71f216de879b8572fa14c810906bfb2b06fa2231d2f61e1741ce71b7d1f73
   - name: ghcr.io/boykush/livt-mcp-server
     newName: ghcr.io/boykush/livt-mcp-server
     newTag: release
     digest: sha256:d6b13acedbbc8600875bc828af17376533b43e54949a63905a0f1f991be6c0f4
   - name: ghcr.io/boykush/wiki-mcp-server
-    digest: sha256:8fb6fd44aae443a0ff3bb324897d3117f3d1da026fe78ef3e0974b3b70a93803
+    digest: sha256:9d72319eca9f55d03e47cb547aea521a2f993182bea7089f563802e520a29c79
     newName: ghcr.io/boykush/wiki-mcp-server
     newTag: main
